@@ -1,25 +1,35 @@
 ---
+import ModelViewer from "./ModelViewer.astro";
+import type { GalleryItem } from "../lib/projects";
+
 interface Props {
-  images: string[];
+  items: GalleryItem[];
   title: string;
   slug: string;
 }
 
-const { images, title } = Astro.props;
+const { items, title } = Astro.props;
+// Only images open in the full-screen view; their index counts images only
+const images = items.filter((it) => it.type === "image").map((it) => it.src);
+let imageIndex = 0;
 ---
 
 <div class="gallery" id="project-gallery">
   {
-    images.map((src, i) => (
-      <button
-        class="gallery__item"
-        aria-label={`View ${title} image ${i + 1}`}
-        data-index={i}
-        type="button"
-      >
-        <img src={src} alt={`${title} — image ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} />
-      </button>
-    ))
+    items.map((item) => {
+      if (item.type === "model") return <ModelViewer src={item.src} title={title} />;
+      const i = imageIndex++;
+      return (
+        <button
+          class="gallery__item"
+          aria-label={`View ${title} image ${i + 1}`}
+          data-index={i}
+          type="button"
+        >
+          <img src={item.src} alt={`${title} — image ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} />
+        </button>
+      );
+    })
   }
 </div>
 
@@ -132,7 +142,7 @@ const { images, title } = Astro.props;
     width: clamp(320px, 34vw, 480px);
     display: flex;
     flex-direction: column;
-    gap: var(--grid-gap);
+    gap: 96px;
     padding-bottom: 40px;
   }
 
@@ -179,14 +189,13 @@ const { images, title } = Astro.props;
     align-items: center;
     justify-content: center;
     min-width: 0;
-    max-width: var(--lightbox-max-w);
+    align-self: stretch;
   }
 
   .gallery-overlay__img {
-    max-width: 100%;
-    max-height: calc(100vh - var(--nav-height, 80px) - 64px);
-    width: auto;
-    height: auto;
+    /* fill the whole free space; the picture keeps its proportions */
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     display: block;
   }

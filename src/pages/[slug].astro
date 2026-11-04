@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ImageGallery from "../components/ImageGallery.astro";
-import { getProjectImages, entrySlug } from "../lib/projects";
+import { getProjectGallery, entrySlug } from "../lib/projects";
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects");
@@ -15,14 +15,14 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { slug } = Astro.params;
 const { Content } = await render(project);
-const images = getProjectImages(slug);
+const items = getProjectGallery(slug);
 ---
 
 <BaseLayout title={`${project.data.title} — studio boja.`}>
   <main class="project-page">
     <div class="project-page__body">
       <div class="project-page__gallery-col">
-        <ImageGallery images={images} title={project.data.title} slug={slug} />
+        <ImageGallery items={items} title={project.data.title} slug={slug} />
       </div>
       <div class="project-page__info">
         <h1 class="project-page__title">{project.data.title}</h1>
@@ -35,16 +35,15 @@ const images = getProjectImages(slug);
 </BaseLayout>
 
 <style>
+  /* The whole page scrolls (so the wheel works anywhere), but the text
+     column is sticky: only the images move. */
   .project-page {
-    height: calc(100vh - var(--nav-height, 80px));
-    overflow: hidden;
     overscroll-behavior: none;
   }
 
   .project-page__body {
-    height: 100%;
     display: flex;
-    align-items: stretch;
+    align-items: flex-start;
     justify-content: center;
     gap: 64px;
     padding: 0 var(--page-side-padding);
@@ -52,17 +51,13 @@ const images = getProjectImages(slug);
 
   .project-page__gallery-col {
     flex-shrink: 0;
-    overflow-y: auto;
-    overscroll-behavior: none;
-    scrollbar-width: none;
-  }
-
-  .project-page__gallery-col::-webkit-scrollbar {
-    display: none;
   }
 
   .project-page__info {
     flex-shrink: 0;
+    position: sticky;
+    top: var(--nav-height, 80px);
+    height: calc(100vh - var(--nav-height, 80px));
     display: flex;
     flex-direction: column;
     justify-content: center;

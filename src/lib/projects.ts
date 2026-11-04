@@ -10,6 +10,18 @@ export function entrySlug(id: string): string {
   return id.replace(/\/index(\.md)?$/, "").replace(/\.md$/, "");
 }
 
+// 3D models (.glb) sit in the gallery between the images, in the same alphabetical order
+const allModels = import.meta.glob<string>("/src/content/projects/**/*.glb", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+export interface GalleryItem {
+  type: "image" | "model";
+  src: string;
+}
+
 // A file named "thumbnail.<ext>" is used only as the grid cover, not in the gallery
 const isThumbnail = (k: string) => /\/thumbnail\.[^/]+$/i.test(k);
 
@@ -24,6 +36,19 @@ export function getProjectImages(slug: string): string[] {
   return projectKeys(slug)
     .filter((k) => !isThumbnail(k))
     .map((k) => allImages[k]);
+}
+
+export function getProjectGallery(slug: string): GalleryItem[] {
+  const prefix = `/src/content/projects/${slug}/`;
+  const images = projectKeys(slug)
+    .filter((k) => !isThumbnail(k))
+    .map((k) => [k, { type: "image", src: allImages[k] }] as const);
+  const models = Object.keys(allModels)
+    .filter((k) => k.startsWith(prefix))
+    .map((k) => [k, { type: "model", src: allModels[k] }] as const);
+  return [...images, ...models]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, item]) => item);
 }
 
 export function getProjectCover(slug: string): string {
