@@ -106,6 +106,19 @@ const items = getProjectGallery(slug);
       position: static;
       height: auto;
       width: 100%;
+      /* wide side margins so the text forms a compact block */
+      padding: 0 12vw;
+    }
+
+    .project-page__title {
+      text-align: center;
+    }
+
+    /* justified: every line runs edge to edge, giving a clean square block */
+    .project-page__description {
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
     }
   }
 </style>

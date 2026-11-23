@@ -69,7 +69,10 @@ let imageIndex = 0;
   // the bottom of the screen.
   function balanceOverlay() {
     const nav = document.querySelector(".nav");
-    const menu = document.getElementById("work-menu-btn");
+    const work = document.getElementById("work-menu-btn");
+    const toggle = document.getElementById("nav-menu-toggle");
+    // on phones the menu words are tucked away; use the MENU word instead
+    const menu = work && work.offsetParent ? work : toggle;
     if (!nav || !menu) return;
     const extra = Math.max(0, nav.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom);
     overlay.style.paddingBottom = 32 + extra + "px";

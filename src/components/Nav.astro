@@ -12,7 +12,15 @@ const isWorkActive =
     <span id="nav-word-studio">studio</span> <span id="nav-word-boja">boja.</span>
   </a>
 
-  <ul class="nav__menu" role="list">
+  <button
+    class="nav__toggle"
+    id="nav-menu-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="nav-menu"
+  >MENU</button>
+
+  <ul class="nav__menu" id="nav-menu" role="list">
     <li class="nav__item nav__item--dropdown">
       <a
         class:list={["nav__link", { "nav__link--active": isWorkActive }]}
@@ -49,6 +57,31 @@ const isWorkActive =
     </li>
   </ul>
 </nav>
+
+<script>
+  // Phones: the MENU word opens and closes the list of pages.
+  // The menu bar stays on screen between pages, so this is set up only once.
+  const nav = document.querySelector<HTMLElement>(".nav");
+  const toggle = document.getElementById("nav-menu-toggle");
+
+  function setOpen(open: boolean) {
+    if (!nav || !toggle) return;
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "CLOSE" : "MENU";
+  }
+
+  toggle?.addEventListener("click", () => setOpen(!nav?.classList.contains("is-open")));
+
+  // Close it after choosing a page, or when tapping anywhere else
+  document.addEventListener("click", (e) => {
+    if (!nav?.classList.contains("is-open")) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("#nav-menu-toggle")) return;
+    if (target.closest(".nav__menu a") || !target.closest(".nav")) setOpen(false);
+  });
+  document.addEventListener("astro:after-swap", () => setOpen(false));
+</script>
 
 <style>
   .nav {
@@ -120,10 +153,16 @@ const isWorkActive =
     padding: 4px 0;
   }
 
-  /* Phones: same layout as the desktop (name left, menu right, one line),
-     only smaller gaps so everything fits across the screen. */
+  /* The MENU word only exists on phones */
+  .nav__toggle {
+    display: none;
+  }
+
+  /* Phones: studio name on the left, a MENU word on the right that opens
+     the list of pages underneath it. */
   @media (max-width: 700px) {
     .nav {
+      align-items: center;
       padding-bottom: 20px;
       -webkit-tap-highlight-color: transparent;
     }
@@ -132,16 +171,52 @@ const isWorkActive =
       white-space: nowrap;
     }
 
-    .nav__menu {
-      gap: clamp(10px, 3.2vw, 24px);
+    .nav__toggle {
+      display: block;
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      font-weight: 400;
+      letter-spacing: var(--nav-menu-letter-spacing);
+      color: var(--page-nav-text, var(--color-text-nav));
+      transition: color 0.35s ease;
+      /* a bigger area to tap, without moving the word */
+      padding: 12px 0 12px 24px;
+      margin: -12px 0;
     }
 
-    .nav__link {
-      font-size: 12px;
+    .nav__menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      /* a full-width band under the title bar, words on the right */
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+      text-align: right;
+      padding: 4px var(--nav-side-padding) 32px;
+      background-color: var(--page-bg, var(--color-bg));
+      transition: background-color 0.35s ease;
+    }
+
+    .nav.is-open .nav__menu {
+      display: flex;
+    }
+
+    /* WORK's sub-pages are always listed underneath it */
+    .nav__dropdown,
+    .nav__item--dropdown:hover .nav__dropdown,
+    .nav__item--dropdown:focus-within .nav__dropdown {
+      display: block;
+      position: static;
+      min-width: 0;
+      padding-top: 6px;
     }
 
     .nav__dropdown-link {
-      padding: 6px 0;
+      padding: 4px 0;
+      color: var(--page-nav-text, var(--color-text-nav));
     }
   }
 </style>

@@ -92,7 +92,7 @@
     --page-side-padding: 20px;
     --nav-side-padding: 18px;
     --nav-top-padding: 24px;
-    --font-size-brand: 19px;
+    --font-size-brand: 26px;
     --grid-gap: 36px;
     --thumb-w: calc(100vw - 2 * var(--page-side-padding));
     /* keep the desktop tile proportions (480 × 500) */
