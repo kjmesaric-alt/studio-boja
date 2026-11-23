@@ -64,7 +64,22 @@ let imageIndex = 0;
     overlayNext.style.visibility = currentIndex < images.length - 1 ? "visible" : "hidden";
   }
 
+  // The menu bar has empty space below the menu words. Add the same amount
+  // at the bottom, so the picture sits halfway between the menu words and
+  // the bottom of the screen.
+  function balanceOverlay() {
+    const nav = document.querySelector(".nav");
+    const menu = document.getElementById("work-menu-btn");
+    if (!nav || !menu) return;
+    const extra = Math.max(0, nav.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom);
+    overlay.style.paddingBottom = 32 + extra + "px";
+  }
+  window.addEventListener("resize", () => {
+    if (overlay.classList.contains("is-open")) balanceOverlay();
+  });
+
   function openOverlay(index) {
+    balanceOverlay();
     currentIndex = index;
     overlayImg.src = images[currentIndex];
     overlayImg.alt = `${title} \u2014 image ${currentIndex + 1}`;
@@ -222,5 +237,24 @@ let imageIndex = 0;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  @media (max-width: 700px) {
+    .gallery {
+      width: 100%;
+      gap: 32px;
+      /* the desktop centring is not needed when the text sits above */
+      padding-top: 0 !important;
+    }
+
+    .gallery-overlay {
+      gap: 4px;
+      padding: 16px 8px;
+    }
+
+    .gallery-overlay__arrow {
+      width: 32px;
+      height: 32px;
+    }
   }
 </style>

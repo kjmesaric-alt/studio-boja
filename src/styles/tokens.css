@@ -16,7 +16,7 @@
 
 :root {
   /* ── Background ─────────────────────────────────── */
-  --color-bg: #e6e3df;
+  --color-bg: #f7f5f0;
   --page-bg: var(--color-bg);
 
   /* ── Text ───────────────────────────────────────── */
@@ -82,4 +82,21 @@
   --subtitle-offset: var(--page-side-padding);
   --services-center: 60vw;
   --contact-right: 84vw;
+}
+
+/* ── Phones ───────────────────────────────────────────
+   Same look as the desktop, scaled to a narrow screen:
+   one project per row, smaller gaps and side margins. */
+@media (max-width: 700px) {
+  :root {
+    --page-side-padding: 20px;
+    --nav-side-padding: 18px;
+    --nav-top-padding: 24px;
+    --font-size-brand: 19px;
+    --grid-gap: 36px;
+    --thumb-w: calc(100vw - 2 * var(--page-side-padding));
+    /* keep the desktop tile proportions (480 × 500) */
+    --thumb-h: calc(var(--thumb-w) * 500 / 480);
+    --grid-width: var(--thumb-w);
+  }
 }

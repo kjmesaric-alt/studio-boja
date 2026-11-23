@@ -29,6 +29,10 @@ const { slug, title, cover, hoverCombo } = Astro.props;
     flex-shrink: 0;
     /* no box of its own: the page colour (which changes on hover) shows through */
     background-color: transparent;
+    /* touch screens: no grey flash or pop-up menu when pressing */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
   }
 
   .thumbnail__img {
@@ -56,11 +60,23 @@ const { slug, title, cover, hoverCombo } = Astro.props;
     padding: 16px;
   }
 
-  .thumbnail:hover .thumbnail__img {
+  /* Mouse: on hover. Touch screens: while a finger rests on the project.
+     (Hover is limited to real mice so it doesn't get "stuck" on phones.) */
+  @media (hover: hover) {
+    .thumbnail:hover .thumbnail__img {
+      opacity: 0;
+    }
+
+    .thumbnail:hover .thumbnail__title {
+      opacity: 1;
+    }
+  }
+
+  .thumbnail.is-pressed .thumbnail__img {
     opacity: 0;
   }
 
-  .thumbnail:hover .thumbnail__title {
+  .thumbnail.is-pressed .thumbnail__title {
     opacity: 1;
   }
 </style>

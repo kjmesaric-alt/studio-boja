@@ -50,15 +50,44 @@ const sorted = [...projects].sort((a, b) => b.data.order - a.data.order);
     // Removing the override lets the nav fall back to its default colour.
     root.style.removeProperty("--page-nav-text");
 
+    const setCombo = (combo: string | undefined) => {
+      const css = getComputedStyle(root);
+      root.style.setProperty("--page-bg", css.getPropertyValue(`--hover-bg-${combo}`).trim());
+      root.style.setProperty("--page-nav-text", css.getPropertyValue(`--hover-text-${combo}`).trim());
+    };
+    const resetCombo = () => {
+      root.style.setProperty("--page-bg", defaultBg);
+      root.style.removeProperty("--page-nav-text");
+    };
+
+    // Phones and tablets have no mouse to hover with: only use the mouse
+    // version when the device actually has a mouse/trackpad.
+    const hasMouse = window.matchMedia("(hover: hover)").matches;
+
     thumbnails.forEach((t) => {
       const combo = t.dataset.hoverCombo;
-      t.addEventListener("mouseenter", () => {
-        root.style.setProperty("--page-bg", getComputedStyle(root).getPropertyValue(`--hover-bg-${combo}`).trim());
-        root.style.setProperty("--page-nav-text", getComputedStyle(root).getPropertyValue(`--hover-text-${combo}`).trim());
-      });
-      t.addEventListener("mouseleave", () => {
-        root.style.setProperty("--page-bg", defaultBg);
-        root.style.removeProperty("--page-nav-text");
+
+      if (hasMouse) {
+        t.addEventListener("mouseenter", () => setCombo(combo));
+        t.addEventListener("mouseleave", resetCombo);
+      }
+
+      // Touch screens: a finger resting on a project shows its colours and
+      // name (like hovering). Lifting the finger opens the project; starting
+      // to scroll instead puts everything back.
+      const release = () => {
+        t.classList.remove("is-pressed");
+        resetCombo();
+      };
+      t.addEventListener("touchstart", () => {
+        t.classList.add("is-pressed");
+        setCombo(combo);
+      }, { passive: true });
+      t.addEventListener("touchmove", release, { passive: true });
+      t.addEventListener("touchcancel", release, { passive: true });
+      // Long press: no "open link / save image" pop-up menu
+      t.addEventListener("contextmenu", (e) => {
+        if (t.classList.contains("is-pressed")) e.preventDefault();
       });
     });
   }
@@ -76,5 +105,12 @@ const sorted = [...projects].sort((a, b) => b.data.order - a.data.order);
     gap: var(--grid-gap);
     width: var(--grid-width);
     margin: 0 auto;
+  }
+
+  /* Phones: one project per row, scroll down for the rest */
+  @media (max-width: 700px) {
+    .project-grid {
+      grid-template-columns: var(--thumb-w);
+    }
   }
 </style>

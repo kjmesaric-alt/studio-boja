@@ -103,4 +103,20 @@ const services = [
   .service__description {
     font-weight: 400;
   }
+
+  @media (max-width: 700px) {
+    .services-page {
+      align-items: flex-start;
+    }
+
+    .services-grid {
+      flex-direction: column;
+      gap: 56px;
+      padding: 24px var(--page-side-padding) 48px;
+    }
+
+    .service__img {
+      margin-bottom: 20px;
+    }
+  }
 </style>

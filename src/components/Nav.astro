@@ -119,4 +119,29 @@ const isWorkActive =
     color: var(--color-text-nav);
     padding: 4px 0;
   }
+
+  /* Phones: same layout as the desktop (name left, menu right, one line),
+     only smaller gaps so everything fits across the screen. */
+  @media (max-width: 700px) {
+    .nav {
+      padding-bottom: 20px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav__name {
+      white-space: nowrap;
+    }
+
+    .nav__menu {
+      gap: clamp(10px, 3.2vw, 24px);
+    }
+
+    .nav__link {
+      font-size: 12px;
+    }
+
+    .nav__dropdown-link {
+      padding: 6px 0;
+    }
+  }
 </style>

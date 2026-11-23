@@ -11,10 +11,10 @@
   (function () {
     var SPLASH_KEY = "boja-splash-seen";
     var FULL_TEXT = "studio boja.";
-    var START_DELAY = 500; // pause after the page appears, before typing begins
-    var CHAR_DELAY = 90;
-    var HOLD_DURATION = 800;
-    var FADE_DURATION = 600;
+    var START_DELAY = 700; // pause after the page appears, before typing begins
+    var CHAR_DELAY = 130;
+    var HOLD_DURATION = 1100;
+    var FADE_DURATION = 800;
 
     // Bind to astro:page-load rather than running immediately: Astro's client-side
     // view transitions dedupe identical inline scripts across navigations, so a
@@ -34,6 +34,20 @@
       document.body.style.overflow = "hidden";
       var i = 0;
 
+      // Cycle the splash through the three standard colour pairs
+      // (olive/cream, cordovan/tan, plum/dusty blue) while it is on screen.
+      var COMBOS = [1, 4, 5];
+      var COMBO_INTERVAL = 1100;
+      var comboIndex = 0;
+      function applyCombo() {
+        var n = COMBOS[comboIndex % COMBOS.length];
+        splash.style.backgroundColor = "var(--hover-bg-" + n + ")";
+        el.style.color = "var(--hover-text-" + n + ")";
+        comboIndex++;
+      }
+      applyCombo();
+      var comboTimer = setInterval(applyCombo, COMBO_INTERVAL);
+
       function type() {
         if (i <= FULL_TEXT.length) {
           el.textContent = FULL_TEXT.slice(0, i);
@@ -45,6 +59,7 @@
       }
 
       function fadeOut() {
+        clearInterval(comboTimer);
         splash.style.transition = "opacity " + FADE_DURATION + "ms ease";
         splash.style.opacity = "0";
         setTimeout(function () {
@@ -70,15 +85,17 @@
     align-items: center;
     justify-content: center;
     z-index: 9999;
+    transition: background-color 0.45s ease;
   }
 
   .splash__text {
     font-family: var(--font-family);
-    /* 92px on large screens, scales down on narrow ones so it never overflows */
-    font-size: min(92px, 10vw);
+    /* 60px on large screens, scales down on narrow ones so it never overflows */
+    font-size: min(60px, 8vw);
     font-weight: 700;
     letter-spacing: var(--nav-name-letter-spacing);
     text-transform: lowercase;
     color: var(--color-text-nav);
+    transition: color 0.45s ease;
   }
 </style>

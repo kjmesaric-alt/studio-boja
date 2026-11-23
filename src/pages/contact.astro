@@ -239,4 +239,39 @@ const inquiryOptions = [
     width: 100%;
     margin-top: 0;
   }
+
+  @media (max-width: 700px) {
+    .contact-page {
+      align-items: flex-start;
+    }
+
+    .contact-layout {
+      flex-direction: column;
+      gap: 48px;
+      width: 100%;
+      padding-top: 32px;
+      padding-bottom: 48px;
+    }
+
+    .contact-form,
+    .contact-form-col {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .contact-form__input,
+    .contact-form__select {
+      width: 100%;
+      /* 16px stops iPhones from zooming in when you tap a field */
+      font-size: 16px;
+    }
+
+    .contact-form__textarea {
+      font-size: 16px;
+    }
+
+    .contact-page.is-submitted {
+      padding-top: 120px;
+    }
+  }
 </style>

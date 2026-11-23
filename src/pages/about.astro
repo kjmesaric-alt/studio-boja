@@ -100,4 +100,26 @@ const aboutImage = getProjectCover("d25");
   .about-text__cta a {
     color: var(--color-text-nav);
   }
+
+  @media (max-width: 700px) {
+    .about-page {
+      align-items: flex-start;
+    }
+
+    .about-layout {
+      flex-direction: column;
+      gap: 32px;
+      padding-top: 24px;
+      padding-bottom: 48px;
+    }
+
+    .about-image,
+    .about-image img {
+      width: var(--thumb-w);
+    }
+
+    .about-text {
+      max-width: none;
+    }
+  }
 </style>
