@@ -3,12 +3,11 @@ title: "Azores"
 category: "residential"
 subcategory: "renovation"
 order: 4
+details: |
+  New built house
+  Azores
+
+  Residential interior design, in progress
 ---
 
-A short description of the project, to be filled in.
-The client's needs and main brief will be described here.
-The design concept and mood that was aimed for.
-Materials, colours and spatial decisions used.
-The end result and the impact achieved.
-
-The reader should understand whether or not the project matches their taste, scale and needs.
+This conceptual design for a new-build home in the Azores explores how to bring people together through an open and welcoming living space. While the client awaits planning approval for the construction, we developed an initial design centred around a generous kitchen and living area, designed to accommodate as many people as possible. The layout prioritises openness, shared moments and easy interaction between cooking, dining and relaxing. The concept sets the foundation for a home shaped around hosting and spending time together, ready to be developed further once the construction process moves forward.

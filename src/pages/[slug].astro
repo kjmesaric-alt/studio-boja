@@ -26,8 +26,13 @@ const items = getProjectGallery(slug);
       </div>
       <div class="project-page__info">
         <h1 class="project-page__title">{project.data.title}</h1>
-        <div class="project-page__description">
-          <Content />
+        <div class="project-page__text">
+          {project.data.details.trim() && (
+            <p class="project-page__details">{project.data.details.trim()}</p>
+          )}
+          <div class="project-page__description">
+            <Content />
+          </div>
         </div>
       </div>
     </div>
@@ -61,7 +66,13 @@ const items = getProjectGallery(slug);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    width: 360px;
+  }
+
+  /* Info block and main text side by side, both starting on the same line */
+  .project-page__text {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
   }
 
   .project-page__title {
@@ -72,7 +83,19 @@ const items = getProjectGallery(slug);
     margin-bottom: 16px;
   }
 
+  .project-page__details {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--color-text-light);
+    white-space: pre-line; /* keep the line breaks as typed */
+    flex: 0 0 170px;
+    margin: 0;
+  }
+
   .project-page__description {
+    width: 360px;
     font-family: var(--font-family);
     font-size: var(--font-size-base);
     font-weight: 400;
@@ -80,12 +103,25 @@ const items = getProjectGallery(slug);
     color: var(--color-text-primary);
   }
 
-  .project-page__description p {
+  .project-page__description :global(p) {
+    white-space: pre-line; /* a single Enter starts a new line */
     margin-bottom: 12px;
   }
 
-  .project-page__description p:last-child {
+  .project-page__description :global(p:last-child) {
     margin-bottom: 0;
+  }
+
+  /* Smaller screens: not enough room side by side, so the info block sits above the text */
+  @media (max-width: 1150px) {
+    .project-page__text {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 20px;
+    }
+    .project-page__details {
+      flex-basis: auto;
+    }
   }
 
   /* Phones: text first, then the pictures underneath, full width */
@@ -110,8 +146,13 @@ const items = getProjectGallery(slug);
       padding: 0 12vw;
     }
 
-    .project-page__title {
+    .project-page__title,
+    .project-page__details {
       text-align: center;
+    }
+
+    .project-page__description {
+      width: 100%;
     }
 
     /* justified: every line runs edge to edge, giving a clean square block */

@@ -22,6 +22,7 @@
   /* ── Text ───────────────────────────────────────── */
   /* TODO: replace with the primary text colour once provided */
   --color-text-primary: #1a1a1a;
+  --color-text-light: #8c8a85;
   /* Nav: studio name + menu items, splash text */
   --color-text-nav: #741f19;
   --color-accent-soft: #af655f;

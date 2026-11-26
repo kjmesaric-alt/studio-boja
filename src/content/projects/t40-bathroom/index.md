@@ -3,12 +3,14 @@ title: "T40 Bathroom"
 category: "residential"
 subcategory: "renovation"
 order: 9
+details: |
+  Bathroom renovation
+  Ljubljana, Slovenia
+  12m2
+
+  Residential interior design, 2026
 ---
 
-A short description of the project, to be filled in.
-The client's needs and main brief will be described here.
-The design concept and mood that was aimed for.
-Materials, colours and spatial decisions used.
-The end result and the impact achieved.
-
-The reader should understand whether or not the project matches their taste, scale and needs.
+This bathroom renovation in Ljubljana explores a more playful and unconventional approach to bathroom design. The client wanted to move away from the typical bathroom feel, with a particular wish to incorporate wooden flooring and create a space that feels warm and inviting.
+The slope shaped the layout - the washing machines sit beneath it, and the toilet hides behind a small projecting wall, out of sight as you enter. A custom dark blue vanity, hand-illustrated tiles and a checkered terracotta shower floor give the room its character.
+The result is a contemporary bathroom with a distinct identity. Practical in its layout, yet warm and expressive in its atmosphere. A space designed to feel less like a bathroom and more like an extension of the home.
