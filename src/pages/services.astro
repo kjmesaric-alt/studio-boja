@@ -103,6 +103,12 @@ const services = [
     transform: scale(1.35);
   }
 
+  /* titles always stay black, even when the text is selected */
+  .service__title,
+  .service__title::selection {
+    color: var(--color-text-primary);
+  }
+
   .service__title {
     font-size: inherit;
     font-weight: 600;
