@@ -17,7 +17,7 @@ const defaultDescription =
 const {
   title = "studio boja. — interior designer in Amsterdam",
   description = defaultDescription,
-  image = "/images/about.webp",
+  image = "/images/share-p51.jpg",
   showNav = true,
   showSplash = false,
 } = Astro.props;
@@ -89,8 +89,12 @@ const businessInfo = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content="studio boja. interior design project P51" />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
 
     <script type="application/ld+json" set:html={JSON.stringify(businessInfo)} />
   </head>
