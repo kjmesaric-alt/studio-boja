@@ -6,11 +6,69 @@ import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title?: string;
+  description?: string;
+  image?: string;
   showNav?: boolean;
   showSplash?: boolean;
 }
 
-const { title = "studio boja.", showNav = true, showSplash = false } = Astro.props;
+const defaultDescription =
+  "studio boja. is a young interior design studio in Amsterdam, the Netherlands. Residential and commercial interior design, renovations, consultations and second hand furniture sourcing.";
+
+const {
+  title = "studio boja. — interior designer in Amsterdam",
+  description = defaultDescription,
+  image = "/images/about.webp",
+  showNav = true,
+  showSplash = false,
+} = Astro.props;
+
+const siteUrl = "https://boja.studio";
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
+const imageUrl = new URL(image, siteUrl).href;
+
+// Business card for Google and AI assistants (schema.org).
+const businessInfo = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${siteUrl}/#studio`,
+  name: "studio boja.",
+  alternateName: "studio boja",
+  description: defaultDescription,
+  url: `${siteUrl}/`,
+  image: `${siteUrl}/images/about.webp`,
+  telephone: "+31645179256",
+  email: "kaja@boja.studio",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Amsterdam",
+    addressCountry: "NL",
+  },
+  areaServed: [
+    { "@type": "City", name: "Amsterdam" },
+    { "@type": "Country", name: "Netherlands" },
+    { "@type": "Country", name: "Slovenia" },
+    { "@type": "Country", name: "Italy" },
+  ],
+  knowsAbout: [
+    "interior design",
+    "residential interior design",
+    "commercial interior design",
+    "home renovation",
+    "kitchen design",
+    "bathroom design",
+    "outdoor and terrace design",
+    "pre purchase property consultation",
+    "second hand and vintage furniture sourcing",
+    "sustainable interior design",
+  ],
+  makesOffer: [
+    "Interior design",
+    "Pre purchase consultation",
+    "Interior design consultation",
+    "Second hand furniture sourcing",
+  ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
+};
 ---
 
 <!doctype html>
@@ -21,6 +79,21 @@ const { title = "studio boja.", showNav = true, showSplash = false } = Astro.pro
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Preview shown when the link is shared (WhatsApp, Instagram, LinkedIn…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="studio boja." />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(businessInfo)} />
     <ClientRouter />
   </head>
   <body>

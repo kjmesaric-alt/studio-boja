@@ -16,13 +16,32 @@ const { project } = Astro.props;
 const { slug } = Astro.params;
 const { Content } = await render(project);
 const items = getProjectGallery(slug);
+
+// e.g. "Kitchen renovation" and "Ljubljana, Slovenia" from the info block
+const [projectType = "Interior design", projectPlace = ""] = project.data.details
+  .trim()
+  .split("\n")
+  .map((l) => l.trim());
+const placeText = projectPlace ? ` in ${projectPlace}` : "";
+const bodyText = (project.body ?? "").replace(/\s+/g, " ").trim();
+const shortBody = bodyText.length > 150 ? bodyText.slice(0, 150).replace(/\s\S*$/, "") + "…" : bodyText;
+const pageDescription = `${projectType}${placeText} by studio boja., interior designer in Amsterdam. ${shortBody}`;
+const altBase = `${project.data.title}, ${projectType.toLowerCase()}${placeText} by studio boja.`;
+// Link preview picture: first rendered image, skipping plans and drawings
+const images = items.filter((it) => it.type === "image").map((it) => it.src);
+const coverImage =
+  images.find((src) => !/floorplan|elevation|section|\.svg/i.test(src)) ?? images[0];
 ---
 
-<BaseLayout title={`${project.data.title} — studio boja.`}>
+<BaseLayout
+  title={`${project.data.title} — ${projectType.toLowerCase()}${placeText} | studio boja.`}
+  description={pageDescription}
+  image={coverImage}
+>
   <main class="project-page">
     <div class="project-page__body">
       <div class="project-page__gallery-col">
-        <ImageGallery items={items} title={project.data.title} slug={slug} />
+        <ImageGallery items={items} title={project.data.title} altText={altBase} slug={slug} />
       </div>
       <div class="project-page__info">
         <h1 class="project-page__title">{project.data.title}</h1>

@@ -5,10 +5,11 @@ import type { GalleryItem } from "../lib/projects";
 interface Props {
   items: GalleryItem[];
   title: string;
+  altText?: string;
   slug: string;
 }
 
-const { items, title } = Astro.props;
+const { items, title, altText = title } = Astro.props;
 // Only images open in the full-screen view; their index counts images only
 const images = items.filter((it) => it.type === "image").map((it) => it.src);
 let imageIndex = 0;
@@ -26,7 +27,7 @@ let imageIndex = 0;
           data-index={i}
           type="button"
         >
-          <img src={item.src} alt={`${title} — image ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} />
+          <img src={item.src} alt={`${altText} — image ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} />
         </button>
       );
     })

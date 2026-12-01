@@ -1,0 +1,27 @@
+# studio boja.
+
+> studio boja. is a young interior design studio based in Amsterdam, the Netherlands. It designs residential and commercial interiors: homes, renovations, kitchens, bathrooms, living rooms, terraces and balconies, as well as hospitality, office and store interiors.
+
+The studio works with clients in Amsterdam and across the Netherlands, and also on projects in Slovenia and Italy. Its approach is personal and story-driven: interiors with a point of view that reflect the people who live in them, thoughtful, a little unexpected and made to be lived in. It also has a sustainable focus through second hand and vintage furniture sourcing.
+
+## Services
+
+- Interior design: full service residential and commercial interior design, from concept to spatial plan, technical drawings, furniture procurement and project management.
+- Pre purchase consultation: floor plan advice for people considering buying a property to renovate.
+- Consultation: short, focused design advice sessions on layout, materials or problem areas.
+- Second hand furniture sourcing: curated vintage and second hand pieces chosen for the space.
+
+## Pages
+
+- [About](https://boja.studio/about/): who studio boja. is and how it works
+- [Services](https://boja.studio/services/): what the studio offers
+- [Residential projects](https://boja.studio/residential/): renovation projects
+- [Commercial projects](https://boja.studio/commercial/)
+- [Contact](https://boja.studio/contact/): contact form and phone number
+
+## Contact
+
+- Location: Amsterdam, the Netherlands
+- Phone: +31 6 45 179 256
+- Email: kaja@boja.studio
+- Website: https://boja.studio

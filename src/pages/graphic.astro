@@ -7,7 +7,10 @@ const allProjects = await getCollection("projects");
 const projects = allProjects.filter((p) => p.data.category === "graphic");
 ---
 
-<BaseLayout title="graphic design — studio boja.">
+<BaseLayout
+  title="graphic design — studio boja. Amsterdam"
+  description="Graphic design and visual identity by studio boja., a creative interior design studio in Amsterdam."
+>
   <main class="category-page">
     <div class="category-page__header">
       <p class="section-title">graphic</p>

@@ -15,7 +15,7 @@ const { slug, title, cover, hoverCombo } = Astro.props;
   data-hover-combo={hoverCombo}
   style={`--thumb-bg: var(--hover-bg-${hoverCombo}); --thumb-text: var(--hover-text-${hoverCombo});`}
 >
-  <img class="thumbnail__img" src={cover} alt={title} loading="lazy" />
+  <img class="thumbnail__img" src={cover} alt={`${title} — interior design by studio boja.`} loading="lazy" />
   <span class="thumbnail__title">{title}</span>
 </a>
 

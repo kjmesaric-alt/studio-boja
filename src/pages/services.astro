@@ -33,7 +33,10 @@ const services = [
 ];
 ---
 
-<BaseLayout title="services — studio boja.">
+<BaseLayout
+  title="services — studio boja. | interior design in Amsterdam"
+  description="Interior design, pre purchase consultations, short design consultations and second hand furniture sourcing by studio boja., an interior design studio in Amsterdam."
+>
   <main class="services-page">
     <div class="services-grid">
       {
@@ -43,7 +46,7 @@ const services = [
               <img
                 class="service__img"
                 src={s.image}
-                alt={s.title}
+                alt={`${s.title.toLowerCase()} — studio boja. Amsterdam`}
                 loading="lazy"
               />
             </div>
