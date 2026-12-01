@@ -68,9 +68,10 @@ const items = getProjectGallery(slug);
     justify-content: center;
   }
 
-  /* Info block and main text side by side, both starting on the same line */
+  /* Main text with the info block to its right, both starting on the same line */
   .project-page__text {
     display: flex;
+    flex-direction: row-reverse;
     align-items: flex-start;
     gap: 28px;
   }
@@ -110,6 +111,14 @@ const items = getProjectGallery(slug);
 
   .project-page__description :global(p:last-child) {
     margin-bottom: 0;
+  }
+
+  /* Links in the text (e.g. a booking website): same colour, thin underline */
+  .project-page__description :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   /* Smaller screens: not enough room side by side, so the info block sits above the text */

@@ -7,8 +7,9 @@ details: |
   Bathroom renovation
   Ljubljana, Slovenia
   12m2
+  2026
 
-  Residential interior design, 2026
+  Residential interior design
 ---
 
 This bathroom renovation in Ljubljana explores a more playful and unconventional approach to bathroom design. The client wanted to move away from the typical bathroom feel, with a particular wish to incorporate wooden flooring and create a space that feels warm and inviting.

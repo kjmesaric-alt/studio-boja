@@ -13,6 +13,7 @@ const { src, title } = Astro.props;
 
 <div class="model-viewer" data-model-src={src} role="img" aria-label={`${title} — 3D model, drag to turn`}>
   <span class="model-viewer__status">loading 3D model…</span>
+  <span class="model-viewer__hint" aria-hidden="true">move</span>
 </div>
 
 <script>
@@ -241,5 +242,23 @@ const { src, title } = Astro.props;
 
   .model-viewer.is-ready .model-viewer__status {
     display: none;
+  }
+
+  /* Small "move" note in the top left corner, so visitors know they can turn the model */
+  .model-viewer__hint {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-style: italic;
+    color: var(--color-text-light);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .model-viewer.is-ready .model-viewer__hint {
+    opacity: 1;
   }
 </style>
