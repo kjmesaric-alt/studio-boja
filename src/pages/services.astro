@@ -39,12 +39,14 @@ const services = [
       {
         services.map((s) => (
           <div class="service">
-            <img
-              class="service__img"
-              src={s.image}
-              alt={s.title}
-              loading="lazy"
-            />
+            <div class="service__frame">
+              <img
+                class="service__img"
+                src={s.image}
+                alt={s.title}
+                loading="lazy"
+              />
+            </div>
             <h2 class="service__title">{s.title}</h2>
             <p class="service__subtitle">{s.subtitle}</p>
             <p class="service__description">{s.description}</p>
@@ -81,11 +83,21 @@ const services = [
     color: var(--color-text-primary);
   }
 
-  .service__img {
+  /* the beige tile stays the same size; the sketch inside is zoomed in
+     so it fills more of the tile (less empty beige around the drawing) */
+  .service__frame {
     width: 100%;
     aspect-ratio: 480 / 500;
-    object-fit: contain;
+    overflow: hidden;
     margin-bottom: 32px;
+  }
+
+  .service__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scale(1.35);
   }
 
   .service__title {
@@ -115,7 +127,7 @@ const services = [
       padding: 24px var(--page-side-padding) 48px;
     }
 
-    .service__img {
+    .service__frame {
       margin-bottom: 20px;
     }
   }

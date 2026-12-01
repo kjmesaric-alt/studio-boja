@@ -1,8 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getProjectCover } from "../lib/projects";
-
-const aboutImage = getProjectCover("d25");
+const aboutImage = "/images/about.webp";
 ---
 
 <BaseLayout title="about — studio boja.">
@@ -91,7 +89,7 @@ const aboutImage = getProjectCover("d25");
     color: var(--color-text-primary);
   }
 
-  .about-text__heading {
+  .about-text .about-text__heading {
     font-weight: 700;
   }
 

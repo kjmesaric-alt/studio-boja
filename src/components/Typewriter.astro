@@ -12,7 +12,7 @@
     var SPLASH_KEY = "boja-splash-seen";
     var FULL_TEXT = "studio boja.";
     var START_DELAY = 700; // pause after the page appears, before typing begins
-    var CHAR_DELAY = 130;
+    var CHAR_DELAY = 85;
     var HOLD_DURATION = 1100;
     var FADE_DURATION = 800;
 
@@ -26,27 +26,15 @@
       var el = document.getElementById("splash-text");
       if (!splash || !el) return;
 
-      if (sessionStorage.getItem(SPLASH_KEY)) {
+      // Adding ?splash to the address replays it, handy for previewing.
+      var forceReplay = /[?&]splash/.test(location.search);
+      if (sessionStorage.getItem(SPLASH_KEY) && !forceReplay) {
         splash.remove();
         return;
       }
 
       document.body.style.overflow = "hidden";
       var i = 0;
-
-      // Cycle the splash through the three standard colour pairs
-      // (olive/cream, cordovan/tan, plum/dusty blue) while it is on screen.
-      var COMBOS = [1, 4, 5];
-      var COMBO_INTERVAL = 1100;
-      var comboIndex = 0;
-      function applyCombo() {
-        var n = COMBOS[comboIndex % COMBOS.length];
-        splash.style.backgroundColor = "var(--hover-bg-" + n + ")";
-        el.style.color = "var(--hover-text-" + n + ")";
-        comboIndex++;
-      }
-      applyCombo();
-      var comboTimer = setInterval(applyCombo, COMBO_INTERVAL);
 
       function type() {
         if (i <= FULL_TEXT.length) {
@@ -59,7 +47,6 @@
       }
 
       function fadeOut() {
-        clearInterval(comboTimer);
         splash.style.transition = "opacity " + FADE_DURATION + "ms ease";
         splash.style.opacity = "0";
         setTimeout(function () {
@@ -80,12 +67,12 @@
   .splash {
     position: fixed;
     inset: 0;
-    background-color: var(--color-bg);
+    /* olive background with light cream text */
+    background-color: var(--hover-bg-1);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 9999;
-    transition: background-color 0.45s ease;
   }
 
   .splash__text {
@@ -95,7 +82,6 @@
     font-weight: 700;
     letter-spacing: var(--nav-name-letter-spacing);
     text-transform: lowercase;
-    color: var(--color-text-nav);
-    transition: color 0.45s ease;
+    color: var(--hover-text-1);
   }
 </style>
