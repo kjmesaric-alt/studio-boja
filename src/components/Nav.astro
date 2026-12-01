@@ -1,4 +1,8 @@
 ---
+// Switch to true to bring back the WORK dropdown
+// (residential / commercial / graphic design) once there is work for each.
+const showWorkDropdown = false;
+
 const currentPath = Astro.url.pathname;
 const isWorkActive =
   currentPath === "/" ||
@@ -25,15 +29,17 @@ const isWorkActive =
       <a
         class:list={["nav__link", { "nav__link--active": isWorkActive }]}
         href="/"
-        aria-haspopup="true"
-        aria-expanded="false"
+        aria-haspopup={showWorkDropdown ? "true" : undefined}
+        aria-expanded={showWorkDropdown ? "false" : undefined}
         id="work-menu-btn"
       >WORK</a>
-      <ul class="nav__dropdown" role="list" aria-labelledby="work-menu-btn">
-        <li><a class="nav__dropdown-link" href="/residential/">residential</a></li>
-        <li><a class="nav__dropdown-link" href="/commercial/">commercial</a></li>
-        <li><a class="nav__dropdown-link" href="/graphic/">graphic design</a></li>
-      </ul>
+      {showWorkDropdown && (
+        <ul class="nav__dropdown" role="list" aria-labelledby="work-menu-btn">
+          <li><a class="nav__dropdown-link" href="/residential/">residential</a></li>
+          <li><a class="nav__dropdown-link" href="/commercial/">commercial</a></li>
+          <li><a class="nav__dropdown-link" href="/graphic/">graphic design</a></li>
+        </ul>
+      )}
     </li>
     <li class="nav__item">
       <a
