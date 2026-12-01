@@ -44,8 +44,6 @@ const sorted = [...projects].sort((a, b) => b.data.order - a.data.order);
     const thumbnails = document.querySelectorAll<HTMLElement>(".thumbnail");
     const defaultBg = getComputedStyle(root).getPropertyValue("--color-bg").trim();
 
-    // A hover color set on the previous page can otherwise persist across
-    // a client-side navigation if the mouse left the thumbnail mid-transition.
     root.style.setProperty("--page-bg", defaultBg);
     // Removing the override lets the nav fall back to its default colour.
     root.style.removeProperty("--page-nav-text");
@@ -92,10 +90,17 @@ const sorted = [...projects].sort((a, b) => b.data.order - a.data.order);
     });
   }
 
-  // Re-bind on every navigation: Astro's client-side view transitions swap the
-  // page content without re-running this module, so a plain top-level call
-  // would only ever bind the very first page's thumbnails.
-  document.addEventListener("astro:page-load", bindThumbnailHover);
+  bindThumbnailHover();
+
+  // Coming back with the back button / swipe, the browser may show the page
+  // exactly as it was left: clear the colours of the project that was tapped.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    document.querySelectorAll(".thumbnail.is-pressed").forEach((t) => t.classList.remove("is-pressed"));
+    const root = document.documentElement;
+    root.style.setProperty("--page-bg", getComputedStyle(root).getPropertyValue("--color-bg").trim());
+    root.style.removeProperty("--page-nav-text");
+  });
 </script>
 
 <style>

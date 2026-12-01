@@ -84,6 +84,11 @@ const aboutImage = "/images/about.webp";
   .about-text p,
   .about-text__heading,
   .about-text__cta {
+    /* justified: lines run edge to edge, the last line stays on the left */
+    text-align: justify;
+    text-align-last: left;
+    hyphens: auto;
+    -webkit-hyphens: auto;
     font-family: var(--font-family);
     font-size: var(--font-size-base);
     font-weight: 400;

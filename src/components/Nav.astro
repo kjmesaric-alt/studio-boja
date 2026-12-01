@@ -11,7 +11,7 @@ const isWorkActive =
   currentPath.startsWith("/graphic/");
 ---
 
-<nav class="nav" transition:persist>
+<nav class="nav">
   <a class="nav__name" href="/">
     <span id="nav-word-studio">studio</span> <span id="nav-word-boja">boja.</span>
   </a>
@@ -66,7 +66,6 @@ const isWorkActive =
 
 <script>
   // Phones: the MENU word opens and closes the list of pages.
-  // The menu bar stays on screen between pages, so this is set up only once.
   const nav = document.querySelector<HTMLElement>(".nav");
   const toggle = document.getElementById("nav-menu-toggle");
 
@@ -85,7 +84,8 @@ const isWorkActive =
     if (target.closest("#nav-menu-toggle")) return;
     if (target.closest(".nav__menu a") || !target.closest(".nav")) setOpen(false);
   });
-  document.addEventListener("astro:after-swap", () => setOpen(false));
+  // Coming back with the back button / swipe: start with the menu closed
+  window.addEventListener("pageshow", () => setOpen(false));
 </script>
 
 <style>

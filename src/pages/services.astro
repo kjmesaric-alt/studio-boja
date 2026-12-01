@@ -60,6 +60,38 @@ const services = [
   </main>
 </BaseLayout>
 
+<script>
+  // Phones: size the drawings so the first screen shows the first drawing,
+  // its text and about a third of the next drawing, whatever the phone's height.
+  function sizeServiceImages() {
+    const root = document.documentElement;
+    root.style.removeProperty("--service-img-w");
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    const frames = document.querySelectorAll<HTMLElement>(".service__frame");
+    if (frames.length < 2) return;
+    const first = frames[0].getBoundingClientRect();
+    const second = frames[1].getBoundingClientRect();
+    const textAndGap = second.top - first.bottom; // stays the same whatever the drawing size
+    const top = first.top + window.scrollY;
+    const ratio = first.height / first.width;
+    const column = frames[0].parentElement!.getBoundingClientRect().width;
+    const widest = window.innerWidth * 0.88; // may be wider than the text, never touching the screen edges
+    // drawing height h:  top + h + textAndGap + h / 3 = screen height
+    const h = ((window.innerHeight - top - textAndGap) * 3) / 4;
+    const w = Math.min(widest, Math.max(column * 0.4, h / ratio));
+    root.style.setProperty("--service-img-w", w + "px");
+  }
+  sizeServiceImages();
+  document.fonts?.ready.then(sizeServiceImages);
+  let lastWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    // phones change height while scrolling (address bar); only react to real changes
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    sizeServiceImages();
+  });
+</script>
+
 <style>
   .services-page {
     min-height: calc(100vh - var(--nav-height, 80px));
@@ -125,25 +157,45 @@ const services = [
     font-weight: 400;
   }
 
+  /* justified: lines run edge to edge, the last line stays on the left */
+  .service__subtitle,
+  .service__description {
+    text-align: justify;
+    text-align-last: left;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+
+  /* Phones: one service under the other, laid out like the project pages:
+     a narrow text column in the middle of the screen. The drawing is sized
+     so the first screen shows the first drawing, its text and about a third
+     of the next drawing. */
   @media (max-width: 700px) {
     .services-page {
       align-items: flex-start;
     }
 
     .services-grid {
+      width: 100%;
       flex-direction: column;
       gap: 40px;
-      padding: 24px var(--page-side-padding) 48px;
+      padding: 24px 12vw 48px;
     }
 
-    /* small sketches, so the next service already peeks in on the first screen */
+    .service {
+      width: 100%;
+    }
+
     .service__frame {
-      width: 38%;
-      margin-bottom: 14px;
+      width: var(--service-img-w, 62%);
+      flex-shrink: 0;
+      align-self: center;
+      margin-bottom: 20px;
     }
 
     .service__title {
-      margin-bottom: 10px;
+      text-align: center;
+      margin-bottom: 12px;
     }
 
     .service__subtitle {

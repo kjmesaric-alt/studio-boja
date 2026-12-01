@@ -201,10 +201,6 @@ const { src, title } = Astro.props;
         ctx.drawImage(renderer.domElement, 0, 0);
       }
     });
-    document.addEventListener("astro:before-swap", () => {
-      renderer.setAnimationLoop(null);
-      renderer.dispose();
-    }, { once: true });
 
     el.classList.add("is-ready");
   }
@@ -227,7 +223,7 @@ const { src, title } = Astro.props;
     });
   }
 
-  document.addEventListener("astro:page-load", setup);
+  setup();
 </script>
 
 <style>

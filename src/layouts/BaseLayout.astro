@@ -2,7 +2,6 @@
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Typewriter from "../components/Typewriter.astro";
-import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title?: string;
@@ -94,7 +93,6 @@ const businessInfo = {
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json" set:html={JSON.stringify(businessInfo)} />
-    <ClientRouter />
   </head>
   <body>
     {showSplash && <Typewriter />}
@@ -137,6 +135,7 @@ const businessInfo = {
     }
   }
 
-  document.addEventListener("astro:page-load", measureNav);
+  measureNav();
+  document.fonts?.ready.then(measureNav);
   window.addEventListener("resize", measureNav);
 </script>

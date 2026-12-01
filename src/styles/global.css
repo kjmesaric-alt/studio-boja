@@ -1,5 +1,10 @@
 @import "./tokens.css";
 
+/* Soft fade between pages (browsers that support it; others just switch) */
+@view-transition {
+  navigation: auto;
+}
+
 *,
 *::before,
 *::after {

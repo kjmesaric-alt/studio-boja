@@ -63,13 +63,17 @@ const coverImage =
      pressing back takes them to the home page instead of nowhere. -->
 <script is:inline>
   (function () {
-    if (history.state) return; // already moving around inside the site
+    if (history.state || history.length > 1) return; // there is already a page to go back to
     var fromSite = false;
     try { fromSite = new URL(document.referrer).origin === location.origin; } catch (e) {}
     if (fromSite) return;
     var here = location.href;
-    history.replaceState({ index: 0, scrollX: 0, scrollY: 0 }, "", "/");
-    history.pushState({ index: 1, scrollX: 0, scrollY: 0 }, "", here);
+    history.replaceState({ home: true }, "", "/");
+    history.pushState({ project: true }, "", here);
+    // Going back lands on the home address: actually load the home page
+    window.addEventListener("popstate", function () {
+      if (location.pathname === "/") location.reload();
+    });
   })();
 </script>
 
@@ -136,6 +140,11 @@ const coverImage =
     font-weight: 400;
     line-height: 1.6;
     color: var(--color-text-primary);
+    /* justified: lines run edge to edge, the last line stays on the left */
+    text-align: justify;
+    text-align-last: left;
+    hyphens: auto;
+    -webkit-hyphens: auto;
   }
 
   .project-page__description :global(p) {
@@ -193,20 +202,13 @@ const coverImage =
       text-align: center;
     }
 
-    /* info block lines up with the right edge of the text block */
+    /* info block aligned to the left, like the text */
     .project-page__details {
-      text-align: right;
+      text-align: left;
     }
 
     .project-page__description {
       width: 100%;
-    }
-
-    /* justified: every line runs edge to edge, giving a clean square block */
-    .project-page__description {
-      text-align: justify;
-      hyphens: auto;
-      -webkit-hyphens: auto;
     }
   }
 </style>

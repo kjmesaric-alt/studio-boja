@@ -16,11 +16,6 @@
     var HOLD_DURATION = 1100;
     var FADE_DURATION = 800;
 
-    // Bind to astro:page-load rather than running immediately: Astro's client-side
-    // view transitions dedupe identical inline scripts across navigations, so a
-    // top-level call here would only ever fire on the very first page load. Landing
-    // back on the home page later would then leave this splash div stuck on screen
-    // (fully opaque, blocking every click) with nothing left to remove it.
     function initSplash() {
       var splash = document.getElementById("splash");
       var el = document.getElementById("splash-text");
@@ -59,7 +54,7 @@
       setTimeout(type, START_DELAY);
     }
 
-    document.addEventListener("astro:page-load", initSplash);
+    initSplash();
   })();
 </script>
 
