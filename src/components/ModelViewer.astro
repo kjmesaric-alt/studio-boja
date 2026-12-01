@@ -35,8 +35,16 @@ const { src, title } = Astro.props;
     const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
     const { MeshoptDecoder } = await import("three/examples/jsm/libs/meshopt_decoder.module.js");
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // preserveDrawingBuffer: phones (iPhone Safari especially) otherwise sometimes
+    // hand over an empty picture when it is copied below, which shows as flashing
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: true,
+    });
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
 
@@ -45,6 +53,7 @@ const { src, title } = Astro.props;
     const out = document.createElement("canvas");
     const ctx = out.getContext("2d")!;
     const paper = new Image();
+    paper.onload = () => (dirty = true);
     paper.src = "/textures/paper.webp";
     el.prepend(out);
 
@@ -55,6 +64,7 @@ const { src, title } = Astro.props;
     scene.add(sun);
 
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
+    let dirty = true; // something changed and the model must be drawn again
 
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
@@ -121,6 +131,10 @@ const { src, title } = Astro.props;
     out.style.touchAction = "pan-y"; // vertical swipes still scroll the page
 
     const dist = radius * 4, e1 = views.iso1.elevation;
+    // Keep the depth range tight around the model: with a needlessly deep range
+    // phone graphics chips can't tell close surfaces apart and they flicker
+    camera.near = dist - radius * 1.5;
+    camera.far = dist + radius * 1.5;
     camera.position.set(
       center.x + dist * Math.cos(e1) * Math.sin(a1),
       center.y + dist * Math.sin(e1),
@@ -140,6 +154,7 @@ const { src, title } = Astro.props;
       camera.top = half;
       camera.bottom = -half;
       camera.updateProjectionMatrix();
+      dirty = true;
     }
     resize();
     new ResizeObserver(resize).observe(el);
@@ -161,9 +176,16 @@ const { src, title } = Astro.props;
     }
 
     let visible = true;
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(el);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) dirty = true;
+    }).observe(el);
+    // Draw only when something changed (turning, zooming, resizing), not 60
+    // times a second: keeps phones smooth and cool
+    controls.addEventListener("change", () => (dirty = true));
     renderer.setAnimationLoop(() => {
-      if (!visible || !el.isConnected) return;
+      if (!visible || !el.isConnected || !dirty) return;
+      dirty = false;
       // the two iso views can be drawn from different heights: blend between them
       controls.minPolarAngle = controls.maxPolarAngle = polarAt(controls.getAzimuthalAngle());
       controls.update();

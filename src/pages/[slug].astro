@@ -58,6 +58,21 @@ const coverImage =
   </main>
 </BaseLayout>
 
+<!-- Visitors who arrive straight on a project (e.g. from a shared link) have no
+     page to go back to. Put the home page behind this one, so swiping back /
+     pressing back takes them to the home page instead of nowhere. -->
+<script is:inline>
+  (function () {
+    if (history.state) return; // already moving around inside the site
+    var fromSite = false;
+    try { fromSite = new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (fromSite) return;
+    var here = location.href;
+    history.replaceState({ index: 0, scrollX: 0, scrollY: 0 }, "", "/");
+    history.pushState({ index: 1, scrollX: 0, scrollY: 0 }, "", here);
+  })();
+</script>
+
 <style>
   /* The whole page scrolls (so the wheel works anywhere), but the text
      column is sticky: only the images move. */
@@ -174,9 +189,13 @@ const coverImage =
       padding: 0 12vw;
     }
 
-    .project-page__title,
-    .project-page__details {
+    .project-page__title {
       text-align: center;
+    }
+
+    /* info block lines up with the right edge of the text block */
+    .project-page__details {
+      text-align: right;
     }
 
     .project-page__description {

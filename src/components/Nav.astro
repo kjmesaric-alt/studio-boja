@@ -74,7 +74,6 @@ const isWorkActive =
     if (!nav || !toggle) return;
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "CLOSE" : "MENU";
   }
 
   toggle?.addEventListener("click", () => setOpen(!nav?.classList.contains("is-open")));
@@ -190,6 +189,11 @@ const isWorkActive =
       margin: -12px 0;
     }
 
+    /* while the menu is open the MENU word is hidden (still tappable to close) */
+    .nav.is-open .nav__toggle {
+      color: transparent;
+    }
+
     .nav__menu {
       display: none;
       position: absolute;
@@ -202,8 +206,13 @@ const isWorkActive =
       gap: 14px;
       text-align: right;
       padding: 4px var(--nav-side-padding) 32px;
-      background-color: var(--page-bg, var(--color-bg));
-      transition: background-color 0.35s ease;
+      /* no background: only the words show, the pictures stay visible behind */
+      background: none;
+      pointer-events: none;
+    }
+
+    .nav__menu a {
+      pointer-events: auto;
     }
 
     .nav.is-open .nav__menu {
