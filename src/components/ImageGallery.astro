@@ -58,11 +58,48 @@ let imageIndex = 0;
   const overlayNext = document.getElementById("overlay-next");
   const galleryItems = Array.from(document.querySelectorAll(".gallery__item[data-index]"));
 
-  let currentIndex = 0;
+  // Each picture is one "page" in the full-screen view. Animated floor plans
+  // (an SVG holding several frames) are split into one page per plan.
+  const pages = images.map((src) => [src]);
+  let flat = [];       // all pages in order: { src, img }
+  let current = 0;     // position in flat
 
-  function updateArrows() {
-    overlayPrev.style.visibility = currentIndex > 0 ? "visible" : "hidden";
-    overlayNext.style.visibility = currentIndex < images.length - 1 ? "visible" : "hidden";
+  function rebuildFlat() {
+    flat = [];
+    pages.forEach((srcs, img) => srcs.forEach((src) => flat.push({ src, img })));
+  }
+  rebuildFlat();
+
+  async function splitAnimatedPlans() {
+    await Promise.all(images.map(async (src, i) => {
+      if (!/\.svg(\?|$)/i.test(src)) return;
+      try {
+        const text = await (await fetch(src)).text();
+        const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+        const frames = Array.from(doc.querySelectorAll("image"))
+          .map((el) => el.getAttribute("href") || el.getAttribute("xlink:href") || "")
+          .filter((h) => h.startsWith("data:image/"));
+        if (frames.length > 1) pages[i] = frames;
+      } catch (e) { /* keep the animation as one page */ }
+    }));
+    const showing = flat[current];
+    rebuildFlat();
+    if (showing && overlay.classList.contains("is-open")) {
+      current = flat.findIndex((p) => p.img === showing.img);
+      show();
+    }
+  }
+  if (document.readyState === "complete") splitAnimatedPlans();
+  else window.addEventListener("load", splitAnimatedPlans, { once: true });
+
+  function show() {
+    const page = flat[current];
+    overlayImg.src = page.src;
+    const n = pages[page.img].length;
+    const part = n > 1 ? ` (plan ${current - flat.findIndex((p) => p.img === page.img) + 1} of ${n})` : "";
+    overlayImg.alt = `${title} \u2014 image ${page.img + 1}${part}`;
+    overlayPrev.style.visibility = current > 0 ? "visible" : "hidden";
+    overlayNext.style.visibility = current < flat.length - 1 ? "visible" : "hidden";
   }
 
   // The menu bar has empty space below the menu words. Add the same amount
@@ -82,15 +119,13 @@ let imageIndex = 0;
     if (overlay.classList.contains("is-open")) balanceOverlay();
   });
 
-  function openOverlay(index) {
+  function openOverlay(imgIndex) {
     balanceOverlay();
-    currentIndex = index;
-    overlayImg.src = images[currentIndex];
-    overlayImg.alt = `${title} \u2014 image ${currentIndex + 1}`;
+    current = Math.max(0, flat.findIndex((p) => p.img === imgIndex));
     overlay.removeAttribute("aria-hidden");
     overlay.classList.add("is-open");
     document.body.style.overflow = "hidden";
-    updateArrows();
+    show();
   }
 
   function closeOverlay() {
@@ -100,11 +135,9 @@ let imageIndex = 0;
   }
 
   function navigateTo(index) {
-    if (index < 0 || index >= images.length) return;
-    currentIndex = index;
-    overlayImg.src = images[currentIndex];
-    overlayImg.alt = `${title} \u2014 image ${currentIndex + 1}`;
-    updateArrows();
+    if (index < 0 || index >= flat.length) return;
+    current = index;
+    show();
   }
 
   galleryItems.forEach((btn) => {
@@ -115,25 +148,37 @@ let imageIndex = 0;
 
   overlayPrev.addEventListener("click", (e) => {
     e.stopPropagation();
-    navigateTo(currentIndex - 1);
+    navigateTo(current - 1);
   });
 
   overlayNext.addEventListener("click", (e) => {
     e.stopPropagation();
-    navigateTo(currentIndex + 1);
+    navigateTo(current + 1);
   });
 
+  // Is the click on the visible picture itself? The picture element fills the
+  // whole space, but the picture inside is scaled to fit, leaving empty bands.
+  function onPicture(e) {
+    const r = overlayImg.getBoundingClientRect();
+    const w = overlayImg.naturalWidth, h = overlayImg.naturalHeight;
+    if (!w || !h) return false;
+    const scale = Math.min(r.width / w, r.height / h);
+    const pw = w * scale, ph = h * scale;
+    const left = r.left + (r.width - pw) / 2, top = r.top + (r.height - ph) / 2;
+    return e.clientX >= left && e.clientX <= left + pw && e.clientY >= top && e.clientY <= top + ph;
+  }
+
   overlay.addEventListener("click", (e) => {
-    if (e.target.closest(".gallery-overlay__img")) return;
     if (e.target.closest(".gallery-overlay__arrow")) return;
+    if (onPicture(e)) return;
     closeOverlay();
   });
 
   document.addEventListener("keydown", (e) => {
     if (!overlay.classList.contains("is-open")) return;
     if (e.key === "Escape") { e.preventDefault(); closeOverlay(); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); navigateTo(currentIndex - 1); }
-    if (e.key === "ArrowRight") { e.preventDefault(); navigateTo(currentIndex + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); navigateTo(current - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); navigateTo(current + 1); }
   });
 
   // Center first image at same vertical midpoint as the sticky info column (50vh)

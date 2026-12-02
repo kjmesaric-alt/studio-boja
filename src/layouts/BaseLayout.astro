@@ -142,4 +142,49 @@ const businessInfo = {
   measureNav();
   document.fonts?.ready.then(measureNav);
   window.addEventListener("resize", measureNav);
+
+  // Text selection letter by letter. Some browsers jump to whole words while
+  // dragging; here the mouse drag is followed letter by letter instead.
+  // Double-click (whole word) and touch screens keep working as normal.
+  function caretAt(x: number, y: number): { node: Node; offset: number } | null {
+    const d = document as any;
+    if (d.caretPositionFromPoint) {
+      const p = d.caretPositionFromPoint(x, y);
+      return p ? { node: p.offsetNode, offset: p.offset } : null;
+    }
+    if (d.caretRangeFromPoint) {
+      const r = d.caretRangeFromPoint(x, y);
+      return r ? { node: r.startContainer, offset: r.startOffset } : null;
+    }
+    return null;
+  }
+
+  let anchor: { node: Node; offset: number } | null = null;
+
+  document.addEventListener("mousedown", (e) => {
+    anchor = null;
+    if (e.button !== 0 || e.detail !== 1 || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
+    const target = e.target as Element;
+    if (target.closest("a, button, input, textarea, select, label, [contenteditable], img, svg, canvas")) return;
+    const c = caretAt(e.clientX, e.clientY);
+    if (!c || c.node.nodeType !== Node.TEXT_NODE) return;
+    const parent = c.node.parentElement;
+    if (!parent || getComputedStyle(parent).userSelect === "none") return;
+    e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    anchor = c;
+    window.getSelection()?.collapse(c.node, c.offset);
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!anchor) return;
+    if (!(e.buttons & 1)) { anchor = null; return; }
+    const c = caretAt(e.clientX, e.clientY);
+    if (!c) return;
+    try {
+      window.getSelection()?.setBaseAndExtent(anchor.node, anchor.offset, c.node, c.offset);
+    } catch (err) { /* pointer is over something that cannot be selected */ }
+  });
+
+  document.addEventListener("mouseup", () => { anchor = null; });
 </script>
