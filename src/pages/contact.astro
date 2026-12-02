@@ -58,22 +58,23 @@ const inquiryOptions = [
               rows="5"
             ></textarea>
           </label>
+          <p class="contact-form__note">we usually respond within two working days.</p>
 
           <button class="contact-form__submit" type="submit">send</button>
-          <p class="contact-form__note">we usually reply within 2 working days.</p>
         </form>
       </div>
 
       <div class="contact-direct-col">
         <p class="contact-heading">or reach out directly</p>
-        <!-- TODO: confirm email and phone -->
-        <p class="contact-direct__item"><a class="contact-direct__link" href="mailto:kaja@boja.studio">kaja@boja.studio</a></p>
-        <p class="contact-direct__item"><a class="contact-direct__link" href="tel:+31645179256">+31 6 45 179 256</a></p>
+        <!-- built like a form row, so the email sits level with "name" and the phone level with the line below it -->
+        <div class="contact-direct__row">
+          <a class="contact-direct__item contact-direct__link" href="mailto:hello@boja.studio">hello@boja.studio</a>
+          <a class="contact-direct__item contact-direct__link contact-direct__phone" href="tel:+31645179256">+31 6 45 179 256</a>
+        </div>
       </div>
     </div>
     <div class="contact-success" aria-live="polite">
-      <p class="contact-success__thanks">thank you, we will get back to you!</p>
-      <p class="contact-success__signature" aria-label="speak soon, studio boja."><span class="contact-success__typed"></span></p>
+      <p class="contact-success__signature" aria-label="speak soon! studio boja."><span class="contact-success__typed"></span></p>
     </div>
   </main>
 </BaseLayout>
@@ -87,12 +88,15 @@ const inquiryOptions = [
   function typeSignature() {
     const el = document.querySelector(".contact-success__typed");
     if (!el) return;
-    const text = "speak soon, studio boja.";
+    // "\n" starts a new line, so "studio boja." types out underneath
+    const text = "speak soon!\nstudio boja.";
     let i = 0;
     const step = () => {
       el.textContent = text.slice(0, i);
+      // a short pause after "speak soon!" before "studio boja." starts
+      const delay = text[i] === "\n" ? 600 : 75;
       i++;
-      if (i <= text.length) setTimeout(step, 110);
+      if (i <= text.length) setTimeout(step, delay);
     };
     setTimeout(step, 700);
   }
@@ -157,18 +161,14 @@ const inquiryOptions = [
   }
 
   .contact-success__signature {
-    margin-top: 28px;
-    /* reserve the line's height so nothing jumps while it types */
-    min-height: 1.3em;
-    font-size: min(28px, 7vw);
-    font-weight: 700;
+    /* reserve two lines' height so nothing jumps while it types */
+    min-height: 3.6em;
+    line-height: 1.8;
+    white-space: pre-line;
+    font-size: min(18px, 5vw);
+    font-weight: 400;
     letter-spacing: var(--nav-name-letter-spacing);
     color: var(--hover-bg-1); /* olive */
-  }
-
-  .contact-page.is-submitted {
-    align-items: flex-start;
-    padding-top: 320px;
   }
 
   .contact-page.is-submitted .contact-layout {
@@ -275,11 +275,14 @@ const inquiryOptions = [
     transform: scale(0.95);
   }
 
+  /* small italic note tucked right under the project box */
   .contact-form__note {
     font-family: var(--font-family);
-    font-size: var(--font-size-base);
+    font-size: 11px;
+    font-style: italic;
     text-transform: lowercase;
     color: var(--color-text-light);
+    margin-top: -8px;
   }
 
   .contact-form-col {
@@ -287,13 +290,26 @@ const inquiryOptions = [
   }
 
 
+  /* same spacing as a form row: email lines up with "name", phone with its line */
+  .contact-direct__row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .contact-direct__item {
     font-family: var(--font-family);
     font-size: var(--font-size-base);
     font-weight: 400;
+    line-height: normal;
     text-transform: lowercase;
     color: var(--color-text-primary);
-    margin-bottom: 8px;
+  }
+
+  /* same padding and (invisible) underline as the input field */
+  .contact-direct__phone {
+    padding: 3px 0;
+    border-bottom: 0.75px solid transparent;
   }
 
   /* clickable, but looks like plain text */
@@ -338,8 +354,9 @@ const inquiryOptions = [
       font-size: 16px;
     }
 
+    /* on phones too, the sign-off sits in the middle of the screen */
     .contact-page.is-submitted {
-      padding-top: 120px;
+      align-items: center;
     }
   }
 </style>
