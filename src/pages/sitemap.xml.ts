@@ -4,7 +4,8 @@ import { entrySlug } from "../lib/projects";
 // List of every page, so Google and other search engines find them all.
 export async function GET() {
   const site = "https://boja.studio";
-  const pages = ["/", "/about/", "/services/", "/contact/", "/residential/", "/commercial/", "/graphic/"];
+  const pages = ["/", "/about/", "/services/", "/contact/", "/residential/"];
+  // "/commercial/" and "/graphic/" are left out until they have projects.
   const projects = await getCollection("projects");
   const all = [...pages, ...projects.map((p) => `/${entrySlug(p.id)}/`)];
   const xml =

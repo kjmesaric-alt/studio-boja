@@ -34,7 +34,7 @@ const services = [
 ---
 
 <BaseLayout
-  title="services — studio boja. | interior design in Amsterdam"
+  title="services • studio boja. interior design Amsterdam"
   description="Interior design, pre purchase consultations, short design consultations and second hand furniture sourcing by studio boja., an interior design studio in Amsterdam."
 >
   <main class="services-page">
@@ -135,13 +135,8 @@ const services = [
     transform: scale(1.35);
   }
 
-  /* titles always stay black, even when the text is selected */
-  .service__title,
-  .service__title::selection {
-    color: var(--color-text-primary);
-  }
-
   .service__title {
+    color: var(--color-text-primary);
     font-size: inherit;
     font-weight: 600;
     text-transform: uppercase;
@@ -162,8 +157,8 @@ const services = [
   .service__description {
     text-align: justify;
     text-align-last: left;
-    hyphens: auto;
-    -webkit-hyphens: auto;
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   /* Phones: one service under the other, laid out like the project pages:

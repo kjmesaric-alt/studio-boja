@@ -34,7 +34,7 @@ const coverImage =
 ---
 
 <BaseLayout
-  title={`${project.data.title} — ${projectType.toLowerCase()}${placeText} | studio boja.`}
+  title={`${project.data.title} • ${projectType.toLowerCase()}${placeText} • studio boja.`}
   description={pageDescription}
   image={coverImage}
 >
@@ -143,8 +143,8 @@ const coverImage =
     /* justified: lines run edge to edge, the last line stays on the left */
     text-align: justify;
     text-align-last: left;
-    hyphens: auto;
-    -webkit-hyphens: auto;
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   .project-page__description :global(p) {

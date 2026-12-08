@@ -9,27 +9,43 @@ interface Props {
   image?: string;
   showNav?: boolean;
   showSplash?: boolean;
+  hideFromSearch?: boolean;
 }
 
 const defaultDescription =
   "studio boja. is a young interior design studio in Amsterdam, the Netherlands. Residential and commercial interior design, renovations, consultations and second hand furniture sourcing.";
 
 const {
-  title = "studio boja. — interior designer in Amsterdam",
+  title = "studio boja. • interior design Amsterdam",
   description = defaultDescription,
   image = "/images/share-p51.jpg",
   showNav = true,
   showSplash = false,
+  hideFromSearch = false,
 } = Astro.props;
 
 const siteUrl = "https://boja.studio";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
 
+// Tells Google the name of the website, shown above the address in search results.
+const websiteInfo = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  name: "studio boja.",
+  alternateName: ["studio boja", "boja.studio"],
+  url: `${siteUrl}/`,
+  publisher: { "@id": `${siteUrl}/#studio` },
+};
+
 // Business card for Google and AI assistants (schema.org).
 const businessInfo = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
+  additionalType: "https://en.wikipedia.org/wiki/Interior_design",
+  slogan: "interior design Amsterdam",
+  logo: `${siteUrl}/favicon.svg`,
   "@id": `${siteUrl}/#studio`,
   name: "studio boja.",
   alternateName: "studio boja",
@@ -76,10 +92,12 @@ const businessInfo = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {hideFromSearch && <meta name="robots" content="noindex, follow" />}
     <link rel="sitemap" href="/sitemap.xml" />
 
     <!-- Preview shown when the link is shared (WhatsApp, Instagram, LinkedIn…) -->
@@ -96,6 +114,7 @@ const businessInfo = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
 
+    {Astro.url.pathname === "/" && <script type="application/ld+json" set:html={JSON.stringify(websiteInfo)} />}
     <script type="application/ld+json" set:html={JSON.stringify(businessInfo)} />
   </head>
   <body>
