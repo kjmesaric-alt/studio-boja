@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Typewriter from "../components/Typewriter.astro";
+import { englishPath, localPath, type Lang } from "../lib/i18n";
 
 interface Props {
   title?: string;
@@ -10,13 +11,19 @@ interface Props {
   showNav?: boolean;
   showSplash?: boolean;
   hideFromSearch?: boolean;
+  lang?: Lang;
 }
 
-const defaultDescription =
-  "studio boja. is a young interior design studio in Amsterdam, the Netherlands. Residential and commercial interior design, renovations, consultations and second hand furniture sourcing.";
+const { lang = "en" } = Astro.props;
+
+const descriptions = {
+  en: "studio boja. is a young interior design studio in Amsterdam, the Netherlands. Residential and commercial interior design, renovations, consultations and second hand furniture sourcing.",
+  nl: "studio boja. is een jonge interieurontwerpstudio in Amsterdam. Residentieel en commercieel interieurontwerp, renovaties, adviesgesprekken en het vinden van tweedehands meubels.",
+};
+const defaultDescription = descriptions[lang];
 
 const {
-  title = "studio boja. • interior design Amsterdam",
+  title = lang === "nl" ? "studio boja. • interieurontwerper Amsterdam" : "studio boja. • interior design Amsterdam",
   description = defaultDescription,
   image = "/images/share-p51.jpg",
   showNav = true,
@@ -26,6 +33,9 @@ const {
 
 const siteUrl = "https://boja.studio";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
+// The same page in both languages, so Google shows Dutch searchers the Dutch one
+const enUrl = new URL(englishPath(Astro.url.pathname), siteUrl).href;
+const nlUrl = new URL(localPath("nl", englishPath(Astro.url.pathname)), siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
 
 // Tells Google the name of the website, shown above the address in search results.
@@ -87,7 +97,7 @@ const businessInfo = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -101,6 +111,9 @@ const businessInfo = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     {hideFromSearch && <meta name="robots" content="noindex, follow" />}
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="nl" href={nlUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
     <link rel="sitemap" href="/sitemap.xml" />
 
     <!-- Preview shown when the link is shared (WhatsApp, Instagram, LinkedIn…) -->
@@ -110,19 +123,20 @@ const businessInfo = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:alt" content="studio boja. interior design project P51" />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image:alt" content={lang === "nl" ? "interieurontwerp project P51 van studio boja." : "studio boja. interior design project P51"} />
+    <meta property="og:locale" content={lang === "nl" ? "nl_NL" : "en_GB"} />
+    <meta property="og:locale:alternate" content={lang === "nl" ? "en_GB" : "nl_NL"} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
 
-    {Astro.url.pathname === "/" && <script type="application/ld+json" set:html={JSON.stringify(websiteInfo)} />}
+    {(Astro.url.pathname === "/" || Astro.url.pathname === "/nl/") && <script type="application/ld+json" set:html={JSON.stringify(websiteInfo)} />}
     <script type="application/ld+json" set:html={JSON.stringify(businessInfo)} />
   </head>
   <body>
     {showSplash && <Typewriter />}
-    {showNav && <Nav />}
+    {showNav && <Nav lang={lang} />}
     <slot />
   </body>
 </html>

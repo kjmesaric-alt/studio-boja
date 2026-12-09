@@ -1,0 +1,217 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ImageGallery from "../ImageGallery.astro";
+import { getProjectGallery } from "../../lib/projects";
+import { localPath, type Lang } from "../../lib/i18n";
+import type { LocalProject } from "../../lib/localProjects";
+
+interface Props {
+  project: LocalProject;
+  lang: Lang;
+}
+const { project, lang } = Astro.props;
+const slug = project.slug;
+const { Content } = await render(project.entry);
+const items = getProjectGallery(slug);
+const homePath = localPath(lang, "/");
+
+// e.g. "Kitchen renovation" and "Ljubljana, Slovenia" from the info block
+const [projectType = lang === "nl" ? "Interieurontwerp" : "Interior design", projectPlace = ""] = project.data.details
+  .trim()
+  .split("\n")
+  .map((l) => l.trim());
+const placeText = projectPlace ? ` in ${projectPlace}` : "";
+const bodyText = (project.body ?? "").replace(/\s+/g, " ").trim();
+const shortBody = bodyText.length > 150 ? bodyText.slice(0, 150).replace(/\s\S*$/, "") + "…" : bodyText;
+const pageDescription =
+  lang === "nl"
+    ? `${projectType}${placeText} door studio boja., interieurontwerper in Amsterdam. ${shortBody}`
+    : `${projectType}${placeText} by studio boja., interior designer in Amsterdam. ${shortBody}`;
+const altBase = `${project.data.title}, ${projectType.toLowerCase()}${placeText} ${lang === "nl" ? "door" : "by"} studio boja.`;
+// Link preview picture: first rendered image, skipping plans and drawings
+const images = items.filter((it) => it.type === "image").map((it) => it.src);
+const coverImage =
+  images.find((src) => !/floorplan|elevation|section|\.svg/i.test(src)) ?? images[0];
+---
+
+<BaseLayout
+  title={`${project.data.title} • ${projectType.toLowerCase()}${placeText} • studio boja.`}
+  description={pageDescription}
+  image={coverImage}
+  lang={lang}
+>
+  <main class="project-page">
+    <div class="project-page__body">
+      <div class="project-page__gallery-col">
+        <ImageGallery items={items} title={project.data.title} altText={altBase} slug={slug} lang={lang} />
+      </div>
+      <div class="project-page__info">
+        <h1 class="project-page__title">{project.data.title}</h1>
+        <div class="project-page__text">
+          {project.data.details.trim() && (
+            <p class="project-page__details">{project.data.details.trim()}</p>
+          )}
+          <div class="project-page__description">
+            <Content />
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<!-- Visitors who arrive straight on a project (e.g. from a shared link) have no
+     page to go back to. Put the home page behind this one, so swiping back /
+     pressing back takes them to the home page instead of nowhere. -->
+<script is:inline define:vars={{ homePath }}>
+  (function () {
+    if (history.state || history.length > 1) return; // there is already a page to go back to
+    var fromSite = false;
+    try { fromSite = new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (fromSite) return;
+    var here = location.href;
+    history.replaceState({ home: true }, "", homePath);
+    history.pushState({ project: true }, "", here);
+    // Going back lands on the home address: actually load the home page
+    window.addEventListener("popstate", function () {
+      if (location.pathname === homePath) location.reload();
+    });
+  })();
+</script>
+
+<style>
+  /* The whole page scrolls (so the wheel works anywhere), but the text
+     column is sticky: only the images move. */
+  .project-page {
+    overscroll-behavior: none;
+  }
+
+  .project-page__body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 64px;
+    padding: 0 var(--page-side-padding);
+  }
+
+  .project-page__gallery-col {
+    flex-shrink: 0;
+  }
+
+  .project-page__info {
+    flex-shrink: 0;
+    position: sticky;
+    top: var(--nav-height, 80px);
+    height: calc(100vh - var(--nav-height, 80px));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Main text with the info block to its right, both starting on the same line */
+  .project-page__text {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .project-page__title {
+    font-family: var(--font-family);
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin-bottom: 16px;
+  }
+
+  .project-page__details {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--color-text-light);
+    white-space: pre-line; /* keep the line breaks as typed */
+    flex: 0 0 170px;
+    margin: 0;
+  }
+
+  .project-page__description {
+    width: 360px;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--color-text-primary);
+    /* justified: lines run edge to edge, the last line stays on the left */
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
+
+  .project-page__description :global(p) {
+    white-space: pre-line; /* a single Enter starts a new line */
+    margin-bottom: 12px;
+  }
+
+  .project-page__description :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* Links in the text (e.g. a booking website): same colour, thin underline */
+  .project-page__description :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* Smaller screens: not enough room side by side, so the info block sits above the text */
+  @media (max-width: 1150px) {
+    .project-page__text {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 20px;
+    }
+    .project-page__details {
+      flex-basis: auto;
+    }
+  }
+
+  /* Phones: text first, then the pictures underneath, full width */
+  @media (max-width: 700px) {
+    .project-page__body {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 32px;
+      padding-top: 24px;
+      padding-bottom: 40px;
+    }
+
+    .project-page__gallery-col {
+      width: 100%;
+    }
+
+    .project-page__info {
+      position: static;
+      height: auto;
+      width: 100%;
+      /* wide side margins so the text forms a compact block */
+      padding: 0 12vw;
+    }
+
+    .project-page__title {
+      text-align: center;
+    }
+
+    /* info block aligned to the left, like the text */
+    .project-page__details {
+      text-align: left;
+    }
+
+    .project-page__description {
+      width: 100%;
+    }
+  }
+</style>

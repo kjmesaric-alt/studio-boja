@@ -17,4 +17,14 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+// Dutch text for a project: nl.md next to index.md, with the same fields.
+// Title and details may be left out to keep the English ones.
+const projectsNl = defineCollection({
+  loader: glob({ pattern: "*/nl.md", base: "./src/content/projects" }),
+  schema: z.object({
+    title: z.string().optional(),
+    details: z.string().optional(),
+  }),
+});
+
+export const collections = { projects, projectsNl };

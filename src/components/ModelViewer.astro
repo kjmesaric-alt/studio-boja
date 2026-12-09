@@ -3,17 +3,21 @@
 // its centre between the "iso 1" and "iso 2" SketchUp scenes (angles stored in the
 // file by the prep script), pinch / ctrl+scroll to zoom. Groups named "wall-iso…"
 // are shown only while they are behind the room, so they never block the view.
+import { ui, type Lang } from "../lib/i18n";
+
 interface Props {
   src: string;
   title: string;
+  lang?: Lang;
 }
 
-const { src, title } = Astro.props;
+const { src, title, lang = "en" } = Astro.props;
+const t = ui[lang];
 ---
 
-<div class="model-viewer" data-model-src={src} role="img" aria-label={`${title} — 3D model, drag to turn`}>
-  <span class="model-viewer__status">loading 3D model…</span>
-  <span class="model-viewer__hint" aria-hidden="true">move</span>
+<div class="model-viewer" data-model-src={src} data-error-text={t.modelError} role="img" aria-label={`${title} — ${t.modelLabel}`}>
+  <span class="model-viewer__status">{t.modelLoading}</span>
+  <span class="model-viewer__hint" aria-hidden="true">{t.modelHint}</span>
 </div>
 
 <script>
@@ -216,7 +220,7 @@ const { src, title } = Astro.props;
         io.disconnect();
         initViewer(el).catch((err) => {
           console.error(err);
-          el.querySelector(".model-viewer__status")!.textContent = "3D model could not be loaded";
+          el.querySelector(".model-viewer__status")!.textContent = el.dataset.errorText || "3D model could not be loaded";
         });
       }, { rootMargin: "600px" });
       io.observe(el);

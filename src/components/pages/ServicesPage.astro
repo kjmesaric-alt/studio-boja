@@ -1,0 +1,248 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Lang } from "../../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const text = {
+  en: {
+    title: "services • studio boja. interior design Amsterdam",
+    description: "Interior design, pre purchase consultations, short design consultations and second hand furniture sourcing by studio boja., an interior design studio in Amsterdam.",
+    services: [
+      {
+        title: "INTERIOR DESIGN",
+        subtitle: "Full service interior design for residential and commercial spaces.",
+        description:
+          "From initial concept to final installation, with different levels of involvement depending on what the project needs. Either focusing on concept creation, a complete spatial plan with technical drawings and furniture procurement, or full project management from start to finish. Get in touch and we'll find the right fit.",
+        image: "/services/interiordesign.svg",
+      },
+      {
+        title: "PRE PURCHASE CONSULTATION",
+        subtitle: "Support for when you're considering buying a renovation property.",
+        description:
+          "We look at floor plans to understand what's possible, from minor layout changes to complete restructuring in order to create more rooms. We'll give you a clear sense of what works, what doesn't, and where the real potential sits. It's about making confident decisions before you commit.",
+        image: "/services/realestate.svg",
+      },
+      {
+        title: "CONSULTATION",
+        subtitle: "Short, focused advice for when you're stuck on parts of your space.",
+        description:
+          "Short, focused sessions to help you move forward. Bring your questions, whether it's layout, materials, or a part of your space where something's off. You get direct, honest input and clear next steps. Simple, practical, and to the point.",
+        image: "/services/consult.svg",
+      },
+      {
+        title: "SECOND HAND FURNITURE SOURCING",
+        subtitle: "Vintage and secondhand pieces, curated to fit your space and how you live.",
+        description:
+          "Based on your space, studio boja. sources items that fit both function and feel. We scout for the right pieces through secondhand markets, vintage shops and unexpected places. It's a more thoughtful, sustainable approach that brings one of a kind pieces full of history.",
+        image: "/services/furniture.svg",
+      },
+    ],
+  },
+  nl: {
+    title: "diensten • studio boja. interieurontwerper Amsterdam",
+    description: "Interieurontwerp, advies bij de aankoop van een woning, korte adviesgesprekken en het vinden van tweedehands meubels door studio boja., interieurontwerpstudio in Amsterdam.",
+    services: [
+      {
+        title: "INTERIEURONTWERP",
+        subtitle: "Volledig interieurontwerp voor woningen en commerciële ruimtes.",
+        description:
+          "Van het eerste concept tot de uiteindelijke inrichting, met verschillende niveaus van betrokkenheid, afhankelijk van wat het project nodig heeft. De focus kan liggen op het concept, op een compleet ruimtelijk plan met technische tekeningen en inkoop van meubels, of op volledig projectmanagement van begin tot eind. Neem contact op, dan vinden we samen wat het beste past.",
+        image: "/services/interiordesign.svg",
+      },
+      {
+        title: "ADVIES VOOR AANKOOP",
+        subtitle: "Ondersteuning wanneer je overweegt een opknapwoning te kopen.",
+        description:
+          "We bekijken de plattegronden om te zien wat er mogelijk is, van kleine aanpassingen in de indeling tot een complete herindeling met meer kamers. Je krijgt een helder beeld van wat werkt, wat niet, en waar het echte potentieel zit. Zo neem je met vertrouwen een beslissing, nog voordat je je vastlegt.",
+        image: "/services/realestate.svg",
+      },
+      {
+        title: "ADVIESGESPREK",
+        subtitle: "Kort, gericht advies voor wanneer je vastloopt met een deel van je ruimte.",
+        description:
+          "Korte, gerichte sessies die je verder helpen. Kom met je vragen, of het nu gaat om de indeling, materialen of een plek in huis waar iets niet klopt. Je krijgt directe, eerlijke input en duidelijke vervolgstappen. Eenvoudig, praktisch en to the point.",
+        image: "/services/consult.svg",
+      },
+      {
+        title: "TWEEDEHANDS MEUBELS ZOEKEN",
+        subtitle: "Vintage en tweedehands stukken, gekozen voor jouw ruimte en hoe je leeft.",
+        description:
+          "Op basis van je ruimte zoekt studio boja. stukken die passen in zowel functie als gevoel. We speuren naar de juiste meubels op tweedehandsmarkten, in vintagewinkels en op onverwachte plekken. Een meer doordachte, duurzame aanpak die unieke stukken vol geschiedenis oplevert.",
+        image: "/services/furniture.svg",
+      },
+    ],
+  },
+}[lang];
+const services = text.services;
+---
+
+<BaseLayout
+  title={text.title}
+  description={text.description}
+  lang={lang}
+>
+  <main class="services-page">
+    <div class="services-grid">
+      {
+        services.map((s) => (
+          <div class="service">
+            <div class="service__frame">
+              <img
+                class="service__img"
+                src={s.image}
+                alt={`${s.title.toLowerCase()} — studio boja. Amsterdam`}
+                loading="lazy"
+              />
+            </div>
+            <h2 class="service__title">{s.title}</h2>
+            <p class="service__subtitle">{s.subtitle}</p>
+            <p class="service__description">{s.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // Phones: size the drawings so the first screen shows the first drawing,
+  // its text and about a third of the next drawing, whatever the phone's height.
+  function sizeServiceImages() {
+    const root = document.documentElement;
+    root.style.removeProperty("--service-img-w");
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    const frames = document.querySelectorAll<HTMLElement>(".service__frame");
+    if (frames.length < 2) return;
+    const first = frames[0].getBoundingClientRect();
+    const second = frames[1].getBoundingClientRect();
+    const textAndGap = second.top - first.bottom; // stays the same whatever the drawing size
+    const top = first.top + window.scrollY;
+    const ratio = first.height / first.width;
+    const column = frames[0].parentElement!.getBoundingClientRect().width;
+    const widest = window.innerWidth * 0.88; // may be wider than the text, never touching the screen edges
+    // drawing height h:  top + h + textAndGap + h / 3 = screen height
+    const h = ((window.innerHeight - top - textAndGap) * 3) / 4;
+    const w = Math.min(widest, Math.max(column * 0.4, h / ratio));
+    root.style.setProperty("--service-img-w", w + "px");
+  }
+  sizeServiceImages();
+  document.fonts?.ready.then(sizeServiceImages);
+  let lastWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    // phones change height while scrolling (address bar); only react to real changes
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    sizeServiceImages();
+  });
+</script>
+
+<style>
+  .services-page {
+    min-height: calc(100vh - var(--nav-height, 80px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .services-grid {
+    display: flex;
+    gap: 44px;
+    /* wider side margins on large screens, never less than the usual page padding */
+    padding: 0 clamp(var(--page-side-padding), 13vw, 240px);
+    align-items: flex-start;
+  }
+
+  .service {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    line-height: 1.4;
+    color: var(--color-text-primary);
+  }
+
+  /* the beige tile stays the same size; the sketch inside is zoomed in
+     so it fills more of the tile (less empty beige around the drawing) */
+  .service__frame {
+    width: 100%;
+    aspect-ratio: 480 / 500;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .service__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scale(1.35);
+  }
+
+  .service__title {
+    color: var(--color-text-primary);
+    font-size: inherit;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .service__subtitle {
+    font-style: italic;
+    margin-bottom: 18px;
+  }
+
+  .service__description {
+    font-weight: 400;
+  }
+
+  /* justified: lines run edge to edge, the last line stays on the left */
+  .service__subtitle,
+  .service__description {
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
+
+  /* Phones: one service under the other, laid out like the project pages:
+     a narrow text column in the middle of the screen. The drawing is sized
+     so the first screen shows the first drawing, its text and about a third
+     of the next drawing. */
+  @media (max-width: 700px) {
+    .services-page {
+      align-items: flex-start;
+    }
+
+    .services-grid {
+      width: 100%;
+      flex-direction: column;
+      gap: 40px;
+      padding: 24px 12vw 48px;
+    }
+
+    .service {
+      width: 100%;
+    }
+
+    .service__frame {
+      width: var(--service-img-w, 62%);
+      flex-shrink: 0;
+      align-self: center;
+      margin-bottom: 20px;
+    }
+
+    .service__title {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .service__subtitle {
+      margin-bottom: 10px;
+    }
+  }
+</style>

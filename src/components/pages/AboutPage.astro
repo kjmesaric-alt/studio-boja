@@ -1,0 +1,155 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { localPath, type Lang } from "../../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const aboutImage = "/images/about.webp";
+
+const text = {
+  en: {
+    title: "about • studio boja. interior design Amsterdam",
+    description: "studio boja. is a young, Amsterdam based interior design studio for homes and businesses. Interiors with a point of view: thoughtful, a little unexpected and made to be lived in.",
+    imageAlt: "studio boja., interior design studio in Amsterdam",
+    heading: "about boja.",
+    paragraphs: [
+      "studio boja. is a young Amsterdam based studio specialising in residential and commercial interior design. We're interested in spaces with a point of view, interiors that tell a story, reflect the people behind them and make everyday life a little more interesting.",
+      "No two projects start in quite the same place. We take the time to understand how you live, what inspires you and what makes a space feel right. Combining practical thinking with creative exploration, we look beyond the obvious to find thoughtful, individual solutions that bring out the full potential of a space.",
+      "The result is an interior that feels unmistakably yours. Thoughtful, a little unexpected and made to be lived in. A space that grows, evolves and becomes more itself over time.",
+    ],
+    ctaBefore: "Whether you want to transform your space or just need a second opinion, ",
+    ctaLink: "explore our services",
+  },
+  nl: {
+    title: "over • studio boja. interieurontwerper Amsterdam",
+    description: "studio boja. is een jonge interieurontwerpstudio in Amsterdam voor woningen en bedrijven. Interieurs met een eigen kijk: doordacht, een tikje onverwacht en gemaakt om in te leven.",
+    imageAlt: "studio boja., interieurontwerpstudio in Amsterdam",
+    heading: "over boja.",
+    paragraphs: [
+      "studio boja. is een jonge studio uit Amsterdam, gespecialiseerd in residentieel en commercieel interieurontwerp. We houden van ruimtes met een eigen kijk: interieurs die een verhaal vertellen, de mensen erachter weerspiegelen en het dagelijks leven net wat interessanter maken.",
+      "Geen twee projecten beginnen op dezelfde plek. We nemen de tijd om te begrijpen hoe je leeft, wat je inspireert en wanneer een ruimte goed voelt. Door praktisch denken te combineren met creatief zoeken kijken we verder dan het voor de hand liggende, naar doordachte, persoonlijke oplossingen die het volle potentieel van een ruimte naar boven halen.",
+      "Het resultaat is een interieur dat onmiskenbaar van jou is. Doordacht, een tikje onverwacht en gemaakt om in te leven. Een ruimte die groeit, zich ontwikkelt en met de tijd steeds meer zichzelf wordt.",
+    ],
+    ctaBefore: "Of je je ruimte nu wilt transformeren of alleen een second opinion zoekt, ",
+    ctaLink: "bekijk onze diensten",
+  },
+}[lang];
+---
+
+<BaseLayout
+  title={text.title}
+  description={text.description}
+  lang={lang}
+>
+  <main class="about-page">
+    <div class="about-layout">
+      <div class="about-image">
+        <img
+          src={aboutImage}
+          alt={text.imageAlt}
+          loading="eager"
+        />
+      </div>
+
+      <div class="about-text">
+        <p class="about-text__heading">{text.heading}</p>
+        {text.paragraphs.map((p) => <p>{p}</p>)}
+
+        <p class="about-text__cta">
+          {text.ctaBefore}<a href={localPath(lang, "/services/")}>{text.ctaLink}</a>.
+        </p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .about-page {
+    min-height: calc(100vh - var(--nav-height, 80px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-layout {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    padding: 0 var(--page-side-padding);
+  }
+
+  .about-image {
+    flex-shrink: 0;
+    width: var(--thumb-w);
+  }
+
+  .about-image img {
+    width: var(--thumb-w);
+    height: var(--thumb-h);
+    object-fit: cover;
+  }
+
+  .about-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 360px;
+  }
+
+  .about-text p,
+  .about-text__heading,
+  .about-text__cta {
+    /* justified: lines run edge to edge, the last line stays on the left */
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+    -webkit-hyphens: none;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--color-text-primary);
+  }
+
+  .about-text .about-text__heading {
+    font-weight: 700;
+    color: var(--hover-bg-1); /* olive */
+  }
+
+  .about-text__cta {
+    margin-top: 8px;
+    font-weight: 700;
+  }
+
+  .about-text__cta a {
+    color: var(--hover-bg-1); /* olive */
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 700px) {
+    .about-page {
+      align-items: flex-start;
+    }
+
+    .about-layout {
+      flex-direction: column;
+      gap: 32px;
+      padding-top: 24px;
+      padding-bottom: 48px;
+    }
+
+    .about-image,
+    .about-image img {
+      width: var(--thumb-w);
+    }
+
+    .about-text {
+      max-width: none;
+    }
+  }
+</style>

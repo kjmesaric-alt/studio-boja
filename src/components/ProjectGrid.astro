@@ -1,6 +1,7 @@
 ---
 import Thumbnail from "./Thumbnail.astro";
 import { getProjectCover, entrySlug } from "../lib/projects";
+import type { Lang } from "../lib/i18n";
 
 interface ProjectEntry {
   id: string;
@@ -13,9 +14,10 @@ interface ProjectEntry {
 interface Props {
   projects: ProjectEntry[];
   startIndex?: number;
+  lang?: Lang;
 }
 
-const { projects, startIndex = 0 } = Astro.props;
+const { projects, startIndex = 0, lang = "en" } = Astro.props;
 
 // Newest first: higher order numbers (and projects with no number) at the top
 const sorted = [...projects].sort((a, b) => b.data.order - a.data.order);
@@ -32,6 +34,7 @@ const sorted = [...projects].sort((a, b) => b.data.order - a.data.order);
           title={p.data.title}
           cover={getProjectCover(slug)}
           hoverCombo={hoverCombo}
+          lang={lang}
         />
       );
     })

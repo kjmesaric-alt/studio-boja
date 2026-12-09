@@ -1,21 +1,24 @@
 ---
+import { localPath, ui, type Lang } from "../lib/i18n";
+
 interface Props {
   slug: string;
   title: string;
   cover: string;
   hoverCombo: number; // 1–6
+  lang?: Lang;
 }
 
-const { slug, title, cover, hoverCombo } = Astro.props;
+const { slug, title, cover, hoverCombo, lang = "en" } = Astro.props;
 ---
 
 <a
-  href={`/${slug}/`}
+  href={localPath(lang, `/${slug}/`)}
   class="thumbnail"
   data-hover-combo={hoverCombo}
   style={`--thumb-bg: var(--hover-bg-${hoverCombo}); --thumb-text: var(--hover-text-${hoverCombo});`}
 >
-  <img class="thumbnail__img" src={cover} alt={`${title} — interior design by studio boja.`} loading="lazy" />
+  <img class="thumbnail__img" src={cover} alt={`${title} — ${ui[lang].interiorDesignBy}`} loading="lazy" />
   <span class="thumbnail__title">{title}</span>
 </a>
 

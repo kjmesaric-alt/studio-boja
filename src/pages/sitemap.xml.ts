@@ -7,7 +7,9 @@ export async function GET() {
   const pages = ["/", "/about/", "/services/", "/contact/", "/residential/"];
   // "/commercial/" and "/graphic/" are left out until they have projects.
   const projects = await getCollection("projects");
-  const all = [...pages, ...projects.map((p) => `/${entrySlug(p.id)}/`)];
+  const english = [...pages, ...projects.map((p) => `/${entrySlug(p.id)}/`)];
+  // every page also exists in Dutch, under /nl/
+  const all = [...english, ...english.map((path) => `/nl${path}`)];
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

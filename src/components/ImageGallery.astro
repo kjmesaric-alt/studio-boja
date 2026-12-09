@@ -1,15 +1,18 @@
 ---
 import ModelViewer from "./ModelViewer.astro";
 import type { GalleryItem } from "../lib/projects";
+import { ui, type Lang } from "../lib/i18n";
 
 interface Props {
   items: GalleryItem[];
   title: string;
   altText?: string;
   slug: string;
+  lang?: Lang;
 }
 
-const { items, title, altText = title } = Astro.props;
+const { items, title, altText = title, lang = "en" } = Astro.props;
+const t = ui[lang];
 // Only images open in the full-screen view; their index counts images only
 const images = items.filter((it) => it.type === "image").map((it) => it.src);
 let imageIndex = 0;
@@ -18,16 +21,16 @@ let imageIndex = 0;
 <div class="gallery" id="project-gallery">
   {
     items.map((item) => {
-      if (item.type === "model") return <ModelViewer src={item.src} title={title} />;
+      if (item.type === "model") return <ModelViewer src={item.src} title={title} lang={lang} />;
       const i = imageIndex++;
       return (
         <button
           class="gallery__item"
-          aria-label={`View ${title} image ${i + 1}`}
+          aria-label={`${t.view} ${title} ${t.image} ${i + 1}`}
           data-index={i}
           type="button"
         >
-          <img src={item.src} alt={`${altText} — image ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} />
+          <img src={item.src} alt={`${altText} — ${t.image} ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} />
         </button>
       );
     })
@@ -36,7 +39,7 @@ let imageIndex = 0;
 
 <!-- Overlay: covers viewport below nav; nav bar remains visible above -->
 <div class="gallery-overlay" id="gallery-overlay" aria-modal="true" aria-hidden="true">
-  <button class="gallery-overlay__arrow" id="overlay-prev" aria-label="Previous image" type="button">
+  <button class="gallery-overlay__arrow" id="overlay-prev" aria-label={t.previousImage} type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <polyline points="15,5 8,12 15,19" />
     </svg>
@@ -44,7 +47,7 @@ let imageIndex = 0;
   <div class="gallery-overlay__stage">
     <img class="gallery-overlay__img" id="overlay-img" src="" alt="" />
   </div>
-  <button class="gallery-overlay__arrow" id="overlay-next" aria-label="Next image" type="button">
+  <button class="gallery-overlay__arrow" id="overlay-next" aria-label={t.nextImage} type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <polyline points="9,5 16,12 9,19" />
     </svg>

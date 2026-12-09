@@ -1,9 +1,25 @@
 ---
+import { englishPath, localPath, ui, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const t = ui[lang];
+const to = (path: string) => localPath(lang, path);
+// The same page in each language, for the small EN / NL switch
+const languages = (["en", "nl"] as Lang[]).map((l) => ({
+  lang: l,
+  href: localPath(l, englishPath(Astro.url.pathname)),
+  current: l === lang,
+}));
+
 // Switch to true to bring back the WORK dropdown
 // (residential / commercial / graphic design) once there is work for each.
 const showWorkDropdown = false;
 
-const currentPath = Astro.url.pathname;
+// the address without /nl in front, so both languages light up the same word
+const currentPath = englishPath(Astro.url.pathname);
 const isWorkActive =
   currentPath === "/" ||
   currentPath.startsWith("/residential/") ||
@@ -12,7 +28,7 @@ const isWorkActive =
 ---
 
 <nav class="nav">
-  <a class="nav__name" href="/">
+  <a class="nav__name" href={to("/")}>
     <span id="nav-word-studio">studio</span> <span id="nav-word-boja">boja.</span>
   </a>
 
@@ -22,46 +38,67 @@ const isWorkActive =
     type="button"
     aria-expanded="false"
     aria-controls="nav-menu"
-  >MENU</button>
+  >{t.menu}</button>
 
   <ul class="nav__menu" id="nav-menu" role="list">
     <li class="nav__item nav__item--dropdown">
       <a
         class:list={["nav__link", { "nav__link--active": isWorkActive }]}
-        href="/"
+        href={to("/")}
         aria-haspopup={showWorkDropdown ? "true" : undefined}
         aria-expanded={showWorkDropdown ? "false" : undefined}
         id="work-menu-btn"
-      >WORK</a>
+      >{t.work}</a>
       {showWorkDropdown && (
         <ul class="nav__dropdown" role="list" aria-labelledby="work-menu-btn">
-          <li><a class="nav__dropdown-link" href="/residential/">residential</a></li>
-          <li><a class="nav__dropdown-link" href="/commercial/">commercial</a></li>
-          <li><a class="nav__dropdown-link" href="/graphic/">graphic design</a></li>
+          <li><a class="nav__dropdown-link" href={to("/residential/")}>{t.residential}</a></li>
+          <li><a class="nav__dropdown-link" href={to("/commercial/")}>{t.commercial}</a></li>
+          <li><a class="nav__dropdown-link" href={to("/graphic/")}>{t.graphic}</a></li>
         </ul>
       )}
     </li>
     <li class="nav__item">
       <a
         class:list={["nav__link", { "nav__link--active": currentPath.startsWith("/services") }]}
-        href="/services/"
+        href={to("/services/")}
         id="nav-services-link"
-      >SERVICES</a>
+      >{t.services}</a>
     </li>
     <li class="nav__item">
       <a
         class:list={["nav__link", { "nav__link--active": currentPath.startsWith("/about") }]}
-        href="/about/"
-      >ABOUT</a>
+        href={to("/about/")}
+      >{t.about}</a>
     </li>
     <li class="nav__item">
       <a
         class:list={["nav__link", { "nav__link--active": currentPath.startsWith("/contact") }]}
-        href="/contact/"
+        href={to("/contact/")}
         id="nav-contact-link"
-      >CONTACT</a>
+      >{t.contact}</a>
+    </li>
+    <!-- phones: the language switch sits at the bottom of the opened menu -->
+    <li class="nav__item nav__langs-item">
+      <span class="nav__langs">
+        {languages.map((l, i) => (
+          <Fragment>
+            {i > 0 && <span class="nav__langs-slash" aria-hidden="true">/</span>}
+            <a class:list={["nav__lang", { "nav__lang--current": l.current }]} href={l.href} hreflang={l.lang} lang={l.lang} aria-current={l.current ? "true" : undefined}>{l.lang.toUpperCase()}</a>
+          </Fragment>
+        ))}
+      </span>
     </li>
   </ul>
+
+  <!-- computers: small EN / NL in the margin to the right of the menu -->
+  <span class="nav__langs nav__langs--side">
+    {languages.map((l, i) => (
+      <Fragment>
+        {i > 0 && <span class="nav__langs-slash" aria-hidden="true">/</span>}
+        <a class:list={["nav__lang", { "nav__lang--current": l.current }]} href={l.href} hreflang={l.lang} lang={l.lang} aria-current={l.current ? "true" : undefined}>{l.lang.toUpperCase()}</a>
+      </Fragment>
+    ))}
+  </span>
 </nav>
 
 <script>
@@ -158,6 +195,51 @@ const isWorkActive =
     padding: 4px 0;
   }
 
+  /* Language switch: small "EN / NL"; the current language in full colour */
+  .nav__langs {
+    font-family: var(--font-family);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--page-nav-text, var(--color-text-nav));
+    transition: color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .nav__langs-slash {
+    margin: 0 0.35em;
+    opacity: 0.45;
+  }
+
+  .nav__lang {
+    color: inherit;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+  }
+
+  .nav__lang:hover,
+  .nav__lang--current {
+    opacity: 1;
+  }
+
+  /* computers: in the right-hand margin, level with the menu words.
+     Its line is as tall as the "studio boja." name, so the small letters
+     sit on the same baseline as the menu. */
+  .nav__langs--side {
+    position: absolute;
+    top: var(--nav-top-padding);
+    right: calc(var(--nav-side-padding) / 2);
+    transform: translateX(50%);
+    font-size: var(--font-size-brand);
+  }
+
+  .nav__langs--side > * {
+    font-size: 10px;
+  }
+
+  .nav__langs-item {
+    display: none;
+  }
+
   /* The MENU word only exists on phones */
   .nav__toggle {
     display: none;
@@ -174,6 +256,15 @@ const isWorkActive =
 
     .nav__name {
       white-space: nowrap;
+    }
+
+    .nav__langs--side {
+      display: none;
+    }
+
+    .nav__langs-item {
+      display: block;
+      padding-top: 4px;
     }
 
     .nav__toggle {

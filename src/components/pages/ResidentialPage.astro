@@ -1,0 +1,72 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectGrid from "../ProjectGrid.astro";
+import { getLocalProjects } from "../../lib/localProjects";
+import type { Lang } from "../../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const allProjects = await getLocalProjects(lang);
+
+const text = {
+  en: {
+    title: "residential interior design • studio boja. Amsterdam",
+    description: "Residential interior design and renovation projects by studio boja.: kitchens, bathrooms, living rooms, terraces and full houses in the Netherlands, Slovenia and Italy.",
+    heading: "residential",
+    renovation: "renovation",
+  },
+  nl: {
+    title: "residentieel interieurontwerp • studio boja. Amsterdam",
+    description: "Residentieel interieurontwerp en renovatieprojecten van studio boja.: keukens, badkamers, woonkamers, terrassen en complete woningen in Nederland, Slovenië en Italië.",
+    heading: "residentieel",
+    renovation: "renovatie",
+  },
+}[lang];
+const projects = allProjects.filter(
+  (p) => p.data.category === "residential" && p.data.subcategory === "renovation"
+);
+---
+
+<BaseLayout
+  title={text.title}
+  description={text.description}
+  lang={lang}
+>
+  <main class="category-page">
+    <div class="category-page__header">
+      <p class="section-title">{text.heading}</p>
+      <p class="section-subtitle">{text.renovation}</p>
+    </div>
+    <ProjectGrid projects={projects} lang={lang} />
+  </main>
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-bottom: 80px;
+  }
+
+  .category-page__header {
+    width: var(--grid-width);
+    margin: 0 auto;
+    padding: 16px 0;
+  }
+
+  .section-title {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--color-text-primary);
+  }
+
+  .section-subtitle {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 400;
+    text-transform: lowercase;
+    color: var(--color-text-primary);
+  }
+</style>

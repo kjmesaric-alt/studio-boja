@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectGrid from "../ProjectGrid.astro";
+import { getLocalProjects } from "../../lib/localProjects";
+import type { Lang } from "../../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const allProjects = await getLocalProjects(lang);
+
+const text = {
+  en: {
+    title: "graphic design • studio boja. Amsterdam",
+    description: "Graphic design and visual identity by studio boja., a creative interior design studio in Amsterdam.",
+    heading: "graphic",
+  },
+  nl: {
+    title: "grafisch ontwerp • studio boja. Amsterdam",
+    description: "Grafisch ontwerp en visuele identiteit door studio boja., een creatieve interieurontwerpstudio in Amsterdam.",
+    heading: "grafisch",
+  },
+}[lang];
+const projects = allProjects.filter((p) => p.data.category === "graphic");
+---
+
+<BaseLayout
+  title={text.title}
+  hideFromSearch={true}
+  description={text.description}
+  lang={lang}
+>
+  <main class="category-page">
+    <div class="category-page__header">
+      <p class="section-title">{text.heading}</p>
+    </div>
+    <ProjectGrid projects={projects} lang={lang} />
+  </main>
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-bottom: 80px;
+  }
+
+  .category-page__header {
+    width: var(--grid-width);
+    margin: 0 auto;
+    padding: 16px 0;
+  }
+
+  .section-title {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--color-text-primary);
+  }
+</style>

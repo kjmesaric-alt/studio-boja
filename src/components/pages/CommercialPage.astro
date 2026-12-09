@@ -1,0 +1,115 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectGrid from "../ProjectGrid.astro";
+import { getLocalProjects } from "../../lib/localProjects";
+import type { Lang } from "../../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const allProjects = await getLocalProjects(lang);
+
+const text = {
+  en: {
+    title: "commercial interior design • studio boja. Amsterdam",
+    description: "Commercial interior design by studio boja. in Amsterdam: hospitality, offices and stores with a clear identity.",
+    heading: "commercial",
+    hospitality: "hospitality",
+    offices: "offices",
+    stores: "stores",
+  },
+  nl: {
+    title: "commercieel interieurontwerp • studio boja. Amsterdam",
+    description: "Commercieel interieurontwerp door studio boja. in Amsterdam: horeca, kantoren en winkels met een duidelijke identiteit.",
+    heading: "commercieel",
+    hospitality: "horeca",
+    offices: "kantoren",
+    stores: "winkels",
+  },
+}[lang];
+const hospitality = allProjects.filter(
+  (p) => p.data.category === "commercial" && p.data.subcategory === "hospitality"
+);
+const offices = allProjects.filter(
+  (p) => p.data.category === "commercial" && p.data.subcategory === "offices"
+);
+const stores = allProjects.filter(
+  (p) => p.data.category === "commercial" && p.data.subcategory === "stores"
+);
+---
+
+<BaseLayout
+  title={text.title}
+  hideFromSearch={true}
+  description={text.description}
+  lang={lang}
+>
+  <main class="category-page">
+    {
+      hospitality.length > 0 && (
+        <section class="subsection">
+          <div class="category-page__header">
+            <p class="section-title">{text.heading}</p>
+            <p class="section-subtitle">{text.hospitality}</p>
+          </div>
+          <ProjectGrid projects={hospitality} startIndex={0} lang={lang} />
+        </section>
+      )
+    }
+    {
+      offices.length > 0 && (
+        <section class="subsection">
+          <div class="category-page__header">
+            <p class="section-title">{text.heading}</p>
+            <p class="section-subtitle">{text.offices}</p>
+          </div>
+          <ProjectGrid projects={offices} startIndex={hospitality.length} lang={lang} />
+        </section>
+      )
+    }
+    {
+      stores.length > 0 && (
+        <section class="subsection">
+          <div class="category-page__header">
+            <p class="section-title">{text.heading}</p>
+            <p class="section-subtitle">{text.stores}</p>
+          </div>
+          <ProjectGrid projects={stores} startIndex={hospitality.length + offices.length} lang={lang} />
+        </section>
+      )
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-bottom: 80px;
+  }
+
+  .subsection {
+    margin-bottom: 64px;
+  }
+
+  .category-page__header {
+    width: var(--grid-width);
+    margin: 0 auto;
+    padding: 16px 0;
+  }
+
+  .section-title {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    text-transform: lowercase;
+    color: var(--color-text-primary);
+  }
+
+  .section-subtitle {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: 400;
+    text-transform: lowercase;
+    color: var(--color-text-primary);
+  }
+</style>
